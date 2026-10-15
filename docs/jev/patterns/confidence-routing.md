@@ -241,6 +241,28 @@ One of TypeSafe's most powerful features is [confidence](/confidence). By being 
 
 Let's imagine you are building a voice banking interface to allow the user to interact with their account verbally. While you always want to have reasonable confidence in interpreting the user's intent, some actions are riskier than others and thus demand a higher confidence threshold.
 
+```mermaid actions={true} theme={null}
+%%{init: {"fontFamily": "Inter, sans-serif", "flowchart": {"rankSpacing": 35, "wrappingWidth": 300, "subGraphTitleMargin": {"top": 12, "bottom": 36}}}}%%
+flowchart LR
+    command["voice banking command"]
+
+    subgraph req["TypeSafe evaluates<br/>the question"]
+        intent["<b>Choice:</b> intent"]
+    end
+
+    command -- "one request<br/>command + intent<br/>question" --> req
+    req -- "one response<br/>intent answer +<br/>confidence" --> gate{"<b>confidence high enough?</b><br/>your code"}
+    gate red_low@-- "below 0.6<br/>or other intent" --> human["send to a support agent"]
+    gate orange_balance@-- "check_balance<br/>at least 0.6" --> balance["show the balance"]
+    gate yellow_confirm@-- "approve_transfer<br/>0.6 to 0.85" --> confirm["ask the user to confirm"]
+    gate green_approve@-- "approve_transfer<br/>above 0.85" --> approve["approve the transfer"]
+    %% Branch colours (styles.css): a confidence gradient, red -> orange -> yellow -> green.
+    class human neonRed
+    class balance neonOrange
+    class confirm neonYellow
+    class approve neonGreen
+```
+
 ### Step 1: determine the user's intent
 
 <TypesafeExample
@@ -289,3 +311,6 @@ else:
 The 0.6 floor catches anything the model is genuinely uncertain about. Above that floor, each action type has its own threshold based on the consequences of acting on a wrong classification. Checking a balance at 0.6 is fine because the worst case is the user having to listen to the balance read-out. But approving a transfer requires very high confidence (>0.85), otherwise the system should ask the user to confirm.
 
 See [Confidence](/confidence) for more details on how to think about confidence in your systems.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

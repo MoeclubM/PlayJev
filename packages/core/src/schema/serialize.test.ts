@@ -74,6 +74,38 @@ describe("serializeRequest", () => {
     expect("criteria" in without).toBe(false);
   });
 
+  it("serializes box without criteria", () => {
+    const project: JevProject = {
+      version: 1,
+      name: "b",
+      model: "jev-preview",
+      state: { photo: "img_00000001" },
+      questions: [{ id: "mug", type: "box", instructions: "the coffee mug in `photo`", criteria: { kind: "box" } }],
+      images: {
+        img_00000001: { name: "kitchen.jpg", format: "jpg", dataBase64: "AAAA", width: 800, height: 600 },
+      },
+    };
+    const req = serializeRequest(project);
+    expect(req.questions["mug"]).toEqual({ type: "box", instructions: "the coffee mug in `photo`" });
+    expect(req.assets).toEqual({
+      img_00000001: { type: "image", format: "jpg", data_base64: "AAAA" },
+    });
+  });
+
+  it("omits assets entirely when no image is referenced", () => {
+    const project: JevProject = {
+      version: 1,
+      name: "t",
+      model: "jev-latest",
+      state: "hello",
+      questions: [{ id: "n", type: "noul", instructions: "Is this urgent?", criteria: { kind: "noul" } }],
+      images: {
+        img_00000001: { name: "a.jpg", format: "jpg", dataBase64: "AAAA", width: 800, height: 600 },
+      },
+    };
+    expect("assets" in serializeRequest(project)).toBe(false);
+  });
+
   it("round-trips every seed template through import -> serialize", () => {
     for (const t of TEMPLATES) {
       const p = t.build("en");

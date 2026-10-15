@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PlayJev — Jev 输入可视化构建器</title>
+    <script>
+      // Stamp the color scheme before first paint so a dark preference never
+      // flashes light. Keep in sync with apps/web/src/lib/theme.ts.
+      (function () {
+        var mode = "auto";
+        try {
+          var raw = localStorage.getItem("playjev.settings.v1");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var t = parsed && parsed.state && parsed.state.theme;
+            if (t === "light" || t === "dark" || t === "auto") mode = t;
+          }
+        } catch (e) {}
+        var resolved =
+          mode === "auto"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.style.colorScheme = resolved;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -17,8 +17,8 @@ export function StatePane({ className }: { className?: string }) {
 
   return (
     <section className={cn("flex flex-col", className)}>
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2">
-        <h2 className="text-sm font-semibold text-zinc-800">{t("state.title")}</h2>
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 px-3 py-2">
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t("state.title")}</h2>
         <Tabs value={stateMode} onValueChange={(id) => store.getState().switchStateMode(id as StateMode)}>
           <TabsList>
             <TabsTrigger value="text">{t("state.tabText")}</TabsTrigger>
@@ -48,7 +48,7 @@ function PlainTextMode() {
         value={stateText}
         onChange={(e) => projectStore.getState().setTextState(e.target.value)}
       />
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-zinc-400 dark:text-zinc-500">
         {t("state.textHint")} · {t("state.chars", { count: charCount })}
       </p>
     </div>
@@ -72,7 +72,7 @@ function JsonSourceMode() {
         spellCheck={false}
         onChange={(e) => projectStore.getState().setJsonText(e.target.value)}
       />
-      <p className={cn("text-xs", jsonValid ? "text-zinc-400" : "text-red-600")}>
+      <p className={cn("text-xs", jsonValid ? "text-zinc-400 dark:text-zinc-500" : "text-red-600 dark:text-red-400")}>
         {jsonValid ? t("state.jsonHint") : t("state.jsonInvalid", { error: jsonError ?? "" })}
       </p>
     </div>
@@ -95,12 +95,12 @@ function TreeMode() {
     if (state.trim() === "") {
       return (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-zinc-400">{t("state.treeEmpty")}</p>
+          <p className="text-sm text-zinc-400 dark:text-zinc-500">{t("state.treeEmpty")}</p>
           <div className="flex gap-2">
-            <button type="button" className="text-xs font-medium text-indigo-600 hover:text-indigo-500" onClick={() => actions.convertStateRoot("object")}>
+            <button type="button" className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400" onClick={() => actions.convertStateRoot("object")}>
               {t("state.toObject")}
             </button>
-            <button type="button" className="text-xs font-medium text-indigo-600 hover:text-indigo-500" onClick={() => actions.convertStateRoot("array")}>
+            <button type="button" className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400" onClick={() => actions.convertStateRoot("array")}>
               {t("state.toArray")}
             </button>
           </div>
@@ -109,17 +109,17 @@ function TreeMode() {
     }
     return (
       <div className="flex h-full flex-col gap-2">
-        <p className="text-xs text-zinc-400">{t("state.treeTextOnly")}</p>
+        <p className="text-xs text-zinc-400 dark:text-zinc-500">{t("state.treeTextOnly")}</p>
         <Textarea
           className="min-h-40 flex-1 font-mono text-[13px]"
           value={state}
           onChange={(e) => actions.setStateNodeValue([], e.target.value)}
         />
         <div className="flex gap-3">
-          <button type="button" className="text-xs font-medium text-indigo-600 hover:text-indigo-500" onClick={() => actions.convertStateRoot("object")}>
+          <button type="button" className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400" onClick={() => actions.convertStateRoot("object")}>
             {t("state.toObject")}
           </button>
-          <button type="button" className="text-xs font-medium text-indigo-600 hover:text-indigo-500" onClick={() => actions.convertStateRoot("array")}>
+          <button type="button" className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400" onClick={() => actions.convertStateRoot("array")}>
             {t("state.toArray")}
           </button>
         </div>
@@ -128,7 +128,7 @@ function TreeMode() {
   }
 
   const root = buildTree(state)[0];
-  if (!root) return <p className="text-sm text-zinc-400">{t("state.treeEmpty")}</p>;
+  if (!root) return <p className="text-sm text-zinc-400 dark:text-zinc-500">{t("state.treeEmpty")}</p>;
 
   const commitMove = (toParentSegs: PathSeg[], toIndex?: number) => {
     if (movingSegs) {
@@ -139,13 +139,13 @@ function TreeMode() {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-zinc-400">{t("state.treeHint")}</p>
+      <p className="text-xs text-zinc-400 dark:text-zinc-500">{t("state.treeHint")}</p>
       {movingSegs && (
-        <div className="flex items-center gap-2 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1.5 text-xs text-indigo-700">
+        <div className="flex items-center gap-2 rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1.5 text-xs text-indigo-700 dark:text-indigo-300">
           <span className="min-w-0 flex-1 truncate">{t("state.moving", { path: movingPath })}</span>
           <button
             type="button"
-            className="flex shrink-0 items-center gap-1 font-medium hover:text-indigo-900"
+            className="flex shrink-0 items-center gap-1 font-medium hover:text-indigo-900 dark:hover:text-indigo-200"
             onClick={() => setMovingSegs(null)}
           >
             <X size={12} /> {t("state.cancelMove")}
@@ -172,7 +172,7 @@ function TreeMode() {
         ) : (
           <AddChildButton segs={[]} kind="array" />
         )}
-        <button type="button" className="text-xs font-medium text-zinc-500 hover:text-zinc-700" onClick={() => actions.convertStateRoot("string")}>
+        <button type="button" className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300" onClick={() => actions.convertStateRoot("string")}>
           {t("state.toText")}
         </button>
       </div>
@@ -186,7 +186,7 @@ function AddChildButton({ segs, kind }: { segs: PathSeg[]; kind: "object" | "arr
   const t = useT();
   const actions = useActions();
   return (
-    <button type="button" className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500" onClick={() => actions.addStateChildNode(segs)}>
+    <button type="button" className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400" onClick={() => actions.addStateChildNode(segs)}>
       <Plus size={13} /> {kind === "object" ? t("state.addField") : t("state.addItem")}
     </button>
   );
@@ -221,18 +221,18 @@ function TreeNodeRow({
       <div
         className={
           "group flex flex-wrap items-center gap-1.5 rounded py-0.5 pr-1 " +
-          (isMoving ? "bg-indigo-50" : "hover:bg-zinc-50")
+          (isMoving ? "bg-indigo-50 dark:bg-indigo-950/40" : "hover:bg-zinc-50 dark:hover:bg-zinc-800")
         }
         style={{ paddingLeft: depth * 14 }}
       >
-        {parentKind === "object" ? <KeyEditor node={node} /> : <span className="flex h-6 min-w-6 items-center justify-center rounded bg-zinc-100 px-1 text-xs text-zinc-500">{node.key}</span>}
+        {parentKind === "object" ? <KeyEditor node={node} /> : <span className="flex h-6 min-w-6 items-center justify-center rounded bg-zinc-100 dark:bg-zinc-800 px-1 text-xs text-zinc-500 dark:text-zinc-400">{node.key}</span>}
 
         <TypeSelect node={node} />
 
         {!isContainer && <ValueEditor node={node} />}
 
         {isContainer && (
-          <span className="text-xs text-indigo-400">
+          <span className="text-xs text-indigo-400 dark:text-indigo-300">
             {node.kind === "array" ? `[${childCount}]` : `{${childCount}}`}
           </span>
         )}
@@ -284,7 +284,7 @@ function TreeNodeRow({
             {isMoveTarget && (
               <button
                 type="button"
-                className="text-xs font-medium text-emerald-600 hover:text-emerald-500"
+                className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-500"
                 onClick={() => onCommitMove(node.segments)}
               >
                 {t("state.moveHere")}
@@ -332,7 +332,7 @@ function TypeSelect({ node }: { node: TreeNode }) {
       value={node.kind}
       onValueChange={(v) => actions.convertStateNodeKind(node.segments, v as NodeKind)}
     >
-      <SelectTrigger className="h-6 w-20 px-2 text-[11px] text-zinc-500 shadow-none" title={node.kind}>
+      <SelectTrigger className="h-6 w-20 px-2 text-[11px] text-zinc-500 dark:text-zinc-400 shadow-none" title={node.kind}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -349,7 +349,7 @@ function TypeSelect({ node }: { node: TreeNode }) {
 function ValueEditor({ node }: { node: TreeNode }) {
   const actions = useActions();
   if (node.kind === "null") {
-    return <span className="text-xs italic text-zinc-400">null</span>;
+    return <span className="text-xs italic text-zinc-400 dark:text-zinc-500">null</span>;
   }
   if (node.kind === "boolean") {
     return (

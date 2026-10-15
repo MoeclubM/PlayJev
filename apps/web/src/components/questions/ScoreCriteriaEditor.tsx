@@ -14,7 +14,7 @@ export function ScoreCriteriaEditor({ question }: { question: ScoreQuestion }) {
     <div className="flex flex-col gap-1.5">
       {levels.map((level, i) => (
         <div key={i} className="flex items-start gap-1.5">
-          <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-xs text-zinc-500">
+          <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-xs text-zinc-500 dark:text-zinc-400">
             {i}
           </span>
           <Textarea
@@ -49,13 +49,13 @@ export function ScoreCriteriaEditor({ question }: { question: ScoreQuestion }) {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500 disabled:opacity-40"
+          className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400 disabled:opacity-40"
           disabled={levels.length >= SCORE_MAX_LEVELS}
           onClick={() => actions.addScoreLevel(question.id)}
         >
           <Plus size={13} /> {t("score.addLevel")}
         </button>
-        <span className="text-xs text-zinc-400">{t("score.hint")}</span>
+        <span className="text-xs text-zinc-400 dark:text-zinc-500">{t("score.hint")}</span>
       </div>
     </div>
   );

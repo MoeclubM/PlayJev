@@ -153,6 +153,24 @@ describe("lintProject", () => {
     expect(lintProject(p).some((i) => i.code === "cjk_state")).toBe(true);
   });
 
+  it("does not warn on short-but-complete CJK instructions", () => {
+    const p = baseProject();
+    p.state = "";
+    // 7 characters, a complete question in Chinese; the English gate must not fire.
+    p.questions = [{ id: "n", type: "noul", instructions: "客户有多沮丧?", criteria: { kind: "noul" } }];
+    expect(lintProject(p).some((i) => i.code === "instructions_short")).toBe(false);
+    // Very short CJK is still flagged.
+    p.questions = [{ id: "n", type: "noul", instructions: "对吗?", criteria: { kind: "noul" } }];
+    expect(lintProject(p).some((i) => i.code === "instructions_short")).toBe(true);
+  });
+
+  it("still warns on short English instructions", () => {
+    const p = baseProject();
+    p.state = "";
+    p.questions = [{ id: "n", type: "noul", instructions: "Urgent?", criteria: { kind: "noul" } }];
+    expect(lintProject(p).some((i) => i.code === "instructions_short")).toBe(true);
+  });
+
   it("errors on whitespace-only state field names", () => {
     const p = baseProject();
     p.state = { " ": 1, ok: 2 };
@@ -172,6 +190,40 @@ describe("lintProject", () => {
   it("is clean for the ticket-triage template", () => {
     const issues = lintProject(TEMPLATES[0]!.build("en"));
     expect(issues.filter((i) => i.level === "error")).toHaveLength(0);
+  });
+
+  it("errors on box with an unsupported model", () => {
+    const p = baseProject();
+    p.model = "jev-1.13.0";
+    p.state = { photo: "img_1" };
+    p.images = {
+      img_1: { name: "a.jpg", format: "jpg", dataBase64: "AAAA", width: 800, height: 600 },
+    };
+    p.questions = [{ id: "mug", type: "box", instructions: "the coffee mug in `photo`", criteria: { kind: "box" } }];
+    const issues = lintProject(p);
+    expect(issues.some((i) => i.code === "box_model_unsupported")).toBe(true);
+    // jev-preview is accepted
+    p.model = "jev-preview";
+    expect(lintProject(p).some((i) => i.code === "box_model_unsupported")).toBe(false);
+  });
+
+  it("errors on box without any image", () => {
+    const p = withQuestion({ id: "mug", type: "box", instructions: "the coffee mug in `photo`", criteria: { kind: "box" } });
+    expect(lintProject(p).some((i) => i.code === "box_no_image")).toBe(true);
+  });
+
+  it("warns on unreferenced images and errors on invalid dimensions", () => {
+    const p = baseProject();
+    p.state = { photo: "img_used" };
+    p.images = {
+      img_used: { name: "a.jpg", format: "jpg", dataBase64: "AAAA", width: 800, height: 600 },
+      img_tiny: { name: "b.jpg", format: "jpg", dataBase64: "AAAA", width: 100, height: 100 },
+    };
+    p.questions = [{ id: "n", type: "noul", instructions: "Is there a person in `photo`?", criteria: { kind: "noul" } }];
+    const issues = lintProject(p);
+    expect(issues.some((i) => i.code === "image_invalid")).toBe(true);
+    expect(issues.some((i) => i.code === "image_unreferenced")).toBe(true);
+    expect(issues.filter((i) => i.code === "image_unreferenced").every((i) => i.params?.ref === "img_tiny")).toBe(true);
   });
 });
 

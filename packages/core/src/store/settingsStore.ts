@@ -13,6 +13,12 @@ export interface JevApiSettings {
 
 export type LlmProtocol = "openai" | "response" | "anthropic";
 
+/** UI color scheme. "auto" follows the OS (prefers-color-scheme). */
+export type ThemeMode = "auto" | "light" | "dark";
+
+export const THEME_MODES: ThemeMode[] = ["auto", "light", "dark"];
+export const DEFAULT_THEME: ThemeMode = "auto";
+
 export interface LlmApiSettings {
   protocol: LlmProtocol;
   /** Real provider base URL. Never called directly — always via same-origin /api/llm. */
@@ -23,6 +29,8 @@ export interface LlmApiSettings {
 
 export interface SettingsState {
   locale: Locale;
+  /** Color scheme; "auto" follows the OS. */
+  theme: ThemeMode;
   jev: JevApiSettings;
   llm: LlmApiSettings;
   /** confidence.md three-range routing thresholds. */
@@ -32,6 +40,7 @@ export interface SettingsState {
   /** First-launch onboarding wizard has been finished (or skipped). */
   oobeCompleted: boolean;
   setLocale(locale: Locale): void;
+  setTheme(theme: ThemeMode): void;
   setJev(patch: Partial<JevApiSettings>): void;
   setLlm(patch: Partial<LlmApiSettings>): void;
   setConfidence(patch: Partial<{ high: number; low: number }>): void;
@@ -67,12 +76,14 @@ export function createSettingsStore(storage: KeyValueStorage) {
     persist(
       (set) => ({
         locale: "zh-CN",
+        theme: DEFAULT_THEME,
         jev: DEFAULT_JEV_SETTINGS,
         llm: DEFAULT_LLM_SETTINGS,
         confidence: { high: DEFAULT_CONFIDENCE_HIGH, low: DEFAULT_CONFIDENCE_LOW },
         sidebarCollapsed: false,
         oobeCompleted: false,
         setLocale: (locale) => set({ locale }),
+        setTheme: (theme) => set({ theme }),
         setJev: (patch) => set((s) => ({ jev: { ...s.jev, ...patch } })),
         setLlm: (patch) => set((s) => ({ llm: { ...s.llm, ...patch } })),
         setConfidence: (patch) => set((s) => ({ confidence: { ...s.confidence, ...patch } })),
@@ -89,6 +100,7 @@ export function createSettingsStore(storage: KeyValueStorage) {
           const oldLlm = (s.llm ?? {}) as Record<string, unknown>;
           return {
             locale: (s.locale as SettingsState["locale"]) ?? "zh-CN",
+            theme: (s.theme as SettingsState["theme"]) ?? DEFAULT_THEME,
             jev: {
               apiKey: (oldJev.apiKey as string) ?? "",
               model: (oldJev.model as string) ?? DEFAULT_JEV_SETTINGS.model,

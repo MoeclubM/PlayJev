@@ -24,11 +24,15 @@ export const zhTW: Dictionary = {
   "oobe.skipLater": "跳過,稍後在設定中設定",
 
   "common.rename": "重新命名",
-  "settings.modelHint": "隨每個請求傳送;可在模型頁查看全部可用型號。",
+  "common.clear": "清除",
+  "settings.modelHint": "隨每個請求傳送;可填寫任意 Jev 模型名。",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "AI 生成",
   "topbar.copyRequest": "複製請求",
+  "topbar.copyJson": "複製 JSON 請求體",
+  "topbar.copyCurl": "複製 cURL 指令",
+  "topbar.copyPython": "複製 Python 程式碼",
   "topbar.settings": "設定",
   "topbar.model": "模型",
 
@@ -74,7 +78,7 @@ export const zhTW: Dictionary = {
   "state.textPlaceholder": "輸入要評估的文字…",
   "state.textHint": "最簡單的形式:一段要評估的文字。",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "物件/陣列形式。文件建議優先使用物件,並為欄位取描述性名稱。",
+  "state.jsonHint": "物件/陣列形式。建議優先使用物件,並為欄位取描述性名稱,方便在問題中引用。",
   "state.jsonInvalid": "JSON 無效:{error}",
   "state.treeHint": "可直接編輯鍵名、值與類型;點擊路徑按鈕複製,在問題說明中用反引號引用,如 `ticket.messages[0].text`。",
   "state.treeEmpty": "狀態為空。先在「純文字」或「JSON」中填寫內容,或轉為物件開始搭建。",
@@ -104,6 +108,7 @@ export const zhTW: Dictionary = {
   "questions.addChoice": "Choice — 從選項中選",
   "questions.addScore": "Score — 沿等級評分",
   "questions.addNoul": "Noul — 判斷",
+  "questions.addBox": "Box — 在圖像中定位",
   "questions.empty": "還沒有問題。透過「新增問題」開始,或用「AI 生成」從一段描述開始。",
   "question.tabBuilder": "建構器",
   "question.tabJson": "JSON",
@@ -120,7 +125,8 @@ export const zhTW: Dictionary = {
   "question.type.choice": "選擇",
   "question.type.score": "評分",
   "question.type.noul": "判斷",
-"question.criteria": "候選答案",
+  "question.type.box": "定位",
+  "question.criteria": "候選答案",
 
   // choice editor
   "choice.addOption": "新增選項",
@@ -138,6 +144,24 @@ export const zhTW: Dictionary = {
   "noul.trueLabel": "yes(接近 1)表示…",
   "noul.falseLabel": "no(接近 0)表示…",
   "noul.hint": "0.5 表示無法判斷,不是「中等程度」。",
+
+  // box
+  "box.hint": "在圖像中定位目標,返回正規化邊界框(0–1)。無 criteria;需 Jev 1.14(jev-preview)。",
+  "box.scoreLabel": "邊界框",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "專案中沒有可用圖片,無法預覽定位框。",
+
+  // images pane
+  "images.title": "圖片",
+  "images.add": "新增圖片",
+  "images.hint": "PNG/JPEG。引用 id 以文字形式寫在 state、說明或候選描述中,發送時自動組裝為 assets。",
+  "images.empty": "還沒有圖片。新增後可將引用 id 寫進 state 或問題中。",
+  "images.copyRef": "複製引用 id",
+  "images.delete": "刪除圖片",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "未被引用(發送時不會包含)",
+  "images.invalidFormat": "僅支援 PNG / JPEG 圖片:{name}",
+  "images.readError": "讀取圖片失敗:{name}",
 
   // preview
 
@@ -166,7 +190,10 @@ export const zhTW: Dictionary = {
   "choice.probabilities": "各選項機率",
   "score.scoreLabel": "得分",
   "debug.rawJson": "原始 JSON",
+  "error.http400": "請求被拒絕(400):{message}",
   "error.http401": "API key 無效或缺失(401)。請在設定中檢查。",
+  "error.http413": "請求體超過 32 MiB 限制(413)。請壓縮圖片或拆分請求。",
+  "error.http415": "不支援的編碼(415):{message}",
   "error.http422": "請求未通過伺服器校驗(422):{message}",
   "error.http429": "觸發限流(429),已自動退避重試仍失敗。請稍後再試。",
   "error.http529": "伺服器過載(529),已自動退避重試仍失敗。請稍後再試。",
@@ -191,10 +218,15 @@ export const zhTW: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "Jev 服務位址,預設官方介面。需走代理或自建鏡像時再改,留空則使用預設值。",
   "settings.model": "模型",
+  "settings.theme": "外觀",
+  "settings.themeHint": "自動跟隨系統設定;也可強制亮色或暗色。",
+  "settings.theme.auto": "自動",
+  "settings.theme.light": "亮色",
+  "settings.theme.dark": "暗色",
   "settings.confidenceThresholds": "信心度門檻(三區間)",
   "settings.thresholdHigh": "高信心 ≥",
   "settings.thresholdLow": "低信心 <",
-  "settings.thresholdHint": "對應文件的三區間路由:高=自動執行,中=謹慎複核,低=轉人工。",
+  "settings.thresholdHint": "三區間路由:高=自動執行,中=謹慎複核,低=轉人工。",
 
   // AI wizard
   "ai.title": "AI 生成 Jev 請求",
@@ -220,19 +252,23 @@ export const zhTW: Dictionary = {
 
   // templates
   "template.newProject": "新建專案",
-  "template.newEmpty": "新建專案",
-  "template.triage.name": "組合提問範例(選擇/評分/判斷)",
-  "template.triage.description": "Choice + Score + Noul 組合(文件 Quick Start 範例)",
-  "template.ecommerce.name": "選擇題範例(五問)",
-  "template.ecommerce.description": "投機性問題:一次請求五問(文件 Choice 頁範例)",
-  "template.bugScore.name": "評分題範例(三項加權)",
-  "template.bugScore.description": "3×Score + 程式碼加權(文件 Score 頁範例)",
-  "template.refund.name": "判斷題範例(三問)",
-  "template.refund.description": "狀態+政策+三個 Noul(反引號路徑引用示範)",
-  "template.email.name": "組合提問範例二(分類+判斷+評分)",
-  "template.email.description": "Choice 意圖分類 + Noul + 急迫度 Score",
-  "template.resume.name": "組合提問範例三(判斷+評分)",
-  "template.resume.description": "Noul + Score 組合評估候選人",
+  "template.newEmpty": "空白專案",
+  "template.triage.name": "工單分流(選擇+評分+判斷)",
+  "template.triage.description": "一則客服訊息:部門分類、情緒評分、急迫度判斷",
+  "template.ecommerce.name": "售後分流(選擇題)",
+  "template.ecommerce.description": "一次請求五個選擇題;其中兩個是預判題,僅在分流命中時才生效",
+  "template.bugScore.name": "缺陷回報評估(評分題)",
+  "template.bugScore.description": "嚴重度、情緒、回報品質三項評分;加權在程式碼中完成",
+  "template.refund.name": "退款核驗(判斷題)",
+  "template.refund.description": "三項獨立判斷:退款請求、重複扣款、政策是否支持",
+  "template.moderation.name": "聊天室審核(選擇+判斷)",
+  "template.moderation.description": "為聊天訊息分類並偵測惡意與劇透;顯示、隱藏或模糊由程式碼決定",
+  "template.guardrails.name": "LLM 安全護欄(判斷×4+評分)",
+  "template.guardrails.description": "篩查越獄、有害請求、醫療建議與自傷訊號,並評估危害程度",
+  "template.foundDog.name": "照片比對(圖像)",
+  "template.foundDog.description": "比對 state 中的照片與問題內點名的尋狗啟事是否同一隻狗",
+  "template.mugBox.name": "咖啡杯定位(Box)",
+  "template.mugBox.description": "先判斷杯子是否可見,再回傳邊界框;需 jev-preview",
 
   // import/export
   "import.invalid": "匯入失敗:{error}",
@@ -241,7 +277,7 @@ export const zhTW: Dictionary = {
 
   // toasts
   "toast.copied": "已複製到剪貼簿",
-  "toast.schemaCopied": "已複製 Agent 開發 Schema 至剪貼簿",
+  "toast.schemaCopied": "已複製 Agent Schema 至剪貼簿",
   "toast.templateLoaded": "已載入範本",
   "toast.newProject": "已新建空白專案",
   "toast.aiApplied": "AI 草稿已套用到編輯器",
@@ -250,6 +286,7 @@ export const zhTW: Dictionary = {
   "toast.saved": "已儲存目前建構與結果",
   "toast.savedLoaded": "已載入「{name}」",
   "toast.savedDeleted": "已刪除「{name}」",
+  "toast.templateDeleted": "已刪除範本「{name}」",
 
   // lint messages
   "lint.stateJsonInvalid": "狀態的 JSON 無法解析:{error}",
@@ -276,4 +313,12 @@ export const zhTW: Dictionary = {
   "lint.stateEmptyKey": "狀態中存在空欄位名稱。",
   "lint.stateDuplicateKey": "狀態中欄位名稱「{key}」重複。",
   "lint.cjkState": "偵測到中文內容:Jev 以英文訓練為主,非英文精度較低,請自行測試並關注信心度。",
+  "lint.boxHasCriteria": "Box 問題不應帶 criteria(發送時會被忽略)。",
+  "lint.boxModelUnsupported": "Box 需要 Jev 1.14(jev-preview 或 jev-1.14.0),目前模型為 {model}。",
+  "lint.boxNoImage": "Box 問題需要請求中至少有一張圖片。",
+  "lint.imagesModelUnsupported": "目前模型 {model} 可能不支援圖片(需 jev-1.13+)。",
+  "lint.imageInvalid": "圖片 {ref} 不符合介面限制:{reason}。",
+  "lint.imageUnreferenced": "圖片 {ref} 未在任何文字中引用,發送時不會包含。",
+  "lint.bodyTooLarge": "請求體約 {mb} MiB,超過 32 MiB 上限。",
+  "lint.imagesNearLimit": "圖片總體積接近 32 MiB 上限,伺服端處理後可能超限。",
 };

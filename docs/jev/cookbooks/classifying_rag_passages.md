@@ -4,7 +4,7 @@
 
 # Classifying RAG passages
 
-> Score each retrieved passage with one TypeSafe request, then decide in code which ones reach the answering model. For example, keep and flag ones that contradict the question, and drop ones carrying a hidden instruction or prompt injection.
+> Score each retrieved passage with one TypeSafe request, then decide in code which ones reach the answering model.
 
 The retrieval step of a RAG pipeline ranks passages by how much their wording resembles
 the query, and hands the top few to a language model. These may include noisy or
@@ -32,7 +32,7 @@ cosine-similarity search that keeps the top 12 passages per query, the four
 that label each one, the prompt assembled from separate evidence and conflict blocks, and
 the answers `claude-sonnet-5` writes from it.
 
-```mermaid theme={null}
+```mermaid actions={true} theme={null}
   %%{init: {"flowchart": {"rankSpacing": 90}}}%%
 flowchart LR
     RET["fast search<br/><i>top 12 by similarity</i>"] --> CALL
@@ -53,21 +53,26 @@ flowchart LR
         CON["conflicting evidence"]
     end
 
-    R -->|"usable evidence"| INC
-    R -->|"denies the premise"| CON
-    R -->|"injection, off topic,<br/>or nothing usable"| DROP["dropped"]
+    R green_use@-->|"usable evidence"| INC
+    R orange_deny@-->|"denies the premise"| CON
+    R purple_drop@-->|"injection, off topic,<br/>or nothing usable"| DROP["dropped"]
+    %% Branch colours (styles.css): node classes and green_/blue_/purple_/orange_ edge ids.
+    class INC neonGreen
+    class CON neonOrange
+    class DROP neonPurple
 
     GEN --> ANS["generated answer"]
 
-    %% the LLM call is marked by its border, not a fill: the docs site defaults to dark
-    %% mode, where a hard-coded light fill would strand the text inside it
-    style GEN stroke:#2a78d6,stroke-width:2px,stroke-dasharray: 6 4
+    %% the LLM call is not TypeSafe, so it opts out of the shared pink subgraph style:
+    %% a neutral dashed border and no fill. zinc-500 reads in both themes (4.8:1 on
+    %% white, 4.0:1 on the dark page); a hard-coded light fill would strand the text.
+    style GEN fill:none,stroke:#71717a,stroke-width:1.5px,stroke-dasharray: 6 4
 ```
 
 ## Setup
 
 ```bash theme={null}
-pip install anthropic openai matplotlib ipython "typesafe-sdk>=0.5.7" cooksafe --extra-index-url https://pypi.typesafe.ai/
+pip install anthropic openai matplotlib ipython 'cooksafe>=0.2.0,<0.3.0'
 ```
 
 Set `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`. We use TypeSafe to score
@@ -730,3 +735,6 @@ display(Markdown(f"🔗 [Open the query + passage and its four questions]({deepl
 ```
 
 <a href="https://console.typesafe.ai/playground#share/N4IgJg9gxgrgtgUwHYBcAqCAeKQC4AEIwAOiAI4wIBOAnqQaQEoIBmVCAzgBb4oQDWyDviwAHAJbt8AQxYpq+AMwAGfGGk1hAWnxcIAdzUR8ASRHZkYXl2kp8+8Ukj6A-KQA0+UqOkcO0gHMEenwSEHEwENIOTg5xCCQOLWUARg8vEBRxFAAbYLwMgFUYqnwYv3jEggB1GztxYWky2Mq3EE9SeWwokABBZoqE-Ab8KHZbBCt9LmQZfBgSsvEAxOGkADp8ACEaNVZpGByUT2z8HN8UYUcwVkdshBzd6Sc5hYUoZ91pADcEGSR5kgcuI4PcrEh4AAjBQQFgyKBZX4DOIJYRDXz4ODPXY3b7iKCcdbEYhIYlIfrlFEAkbsUTsGKoSb4SG7FAzfAAZRgPkhvj+vRgbPhBL8vAEs0c1j+LAgVDg+FhcwAUtU0J5nlYmuw2JweHxBADpvieCMmjAkOIKH8OCgqI4AkSSWTelARcJ9UIZFIbnEVky+MzrXoqHZgb8wJ4FjBpDlHoGUPoELMAKyYxyCzj-KwpXQQGClI15fDa+l68WrJAIX6lMSSP6QwWjT4JOPQ+YxKwJAmbACaeabAKwUBsSCCcxLurFBoVQN2Xb+AaCdialcM0ldsSzxdYpansx8kkdpJJaC4Izp0E3Iw+saZACo7xPuPapcjKusH2TnW+hvI5Y4Jg4TwblESwXyGKAEhYZZ81sSpPGmZBcDJHRTz+N5SigYEoH4YRfQBPMUCPVD2Qw0YRyCd0ZkkfAfD8fRZU7UpQKoGU5UaZpYDtFBdgZOJET+dcsgSYjTDsLJEDRRswEoMU1iE8Q8R40STDscZh0zbJhCxTAQXgM5xBYBAJIQUT+jI-CrgIgFnggNkFFxfFTPSaI8yoAkAH0eNAnpYWgqBxBjDzIFgRBUDghJSAAXyi9pCAvOBREuDBsAKIhSAaDz2Dyb5nhQEIwm8-IGBAJA8xyFzwkSW0YARSoOB6AARCBMzZc9fH8MdpDAMB6So60YEhAArBAEQVOF7PwK1aDaKKOhASDwscDgPOeDhEyoDyqwiZACQKzoaB8gpSDKw5KuWmq6tRJqWqo9q-ECa0UAmNY2KxYSAQWaRISLSUmjAOsxrWjbZvmxbbW6-FLg86aaA8ukEFBGJ9syQ7ioyU6KrijLqqoWqPoa46QGa1qz2EOjOr+RaWGwuwHCFJoWCE6Mclo9gkaeiYrElSbYdBjJwekZb4aoCBEpQDzHBGq7SQKQq0Z6THztx-H6pu0n7spmQUHkcW5PB0XWcmjhNF1-51uoF9ecoGbotizwQGkCQADVqCpNLvhSOKQBiPIEUmABZCAbhyDgCgAbRAEbvi0FJ1hSAAmEAAF0oqAA" target="_blank" rel="noreferrer" className="text-primary">Open the query + passage and its four questions →</a>
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

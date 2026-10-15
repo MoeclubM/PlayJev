@@ -9,7 +9,7 @@
 ## Check it out in action
 
 <Frame>
-  <iframe src="https://www.loom.com/embed/18c4dbcf8db546dfb2d7f2ef018e78e4" title="Smart home assistant demo video" allow="fullscreen; picture-in-picture" style={{ width: '100%', aspectRatio: '16 / 9', border: 'none' }} />
+  <iframe src="https://player.vimeo.com/video/1230923853" title="Smart home assistant demo video" allow="fullscreen; picture-in-picture" style={{ width: '100%', aspectRatio: '16 / 9', border: 'none' }} />
 </Frame>
 
 ## How it works
@@ -59,3 +59,6 @@ This demo also shows how TypeSafe can be paired with LLMs to handle a system tha
 ## Run it yourself
 
 This demo is a simple Vite/React single-page app that uses the TypeSafe API to evaluate user requests. The full source code will be available on GitHub at release. Its README includes instructions for running the demo locally and an overview of which bits of the source code are responsible for which parts of the demo.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

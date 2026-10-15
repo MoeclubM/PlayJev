@@ -4,7 +4,7 @@
 
 **[Jev](https://docs.typesafe.ai/introduction)（TypeSafe System One 模型）API 输入的可视化 IDE**
 
-编排 `state` + 类型化问题（Choice / Score / Noul），实时预览请求 JSON、
+编排 `state` + 类型化问题（Choice / Score / Noul / Box）与图片资产，实时预览请求 JSON、
 前置校验、发送——并以**可视化卡片**而非原始 JSON 阅读答案。
 任意 LLM 都能用一句话为你起草整个请求。
 
@@ -31,11 +31,12 @@
 
 | 方向 | 内容 |
 | --- | --- |
-| 🖥️ 双栏 IDE | 左栏构建请求（状态：纯文本 / 可视化树 / JSON；问题：构建器 ⇄ JSON），右栏读结果（可视化卡片 ⇄ JSON） |
+| 🖥️ 双栏 IDE | 左栏构建请求（状态：纯文本 / 可视化树 / JSON；图片库；问题：构建器 ⇄ JSON），右栏读结果（可视化卡片 ⇄ JSON） |
 | 🧪 Playground | 填入 Jev API Key 点发送即可——流量固定走内置同源反代（无 CORS 烦恼），429/529 自动退避重试 |
 | 🤖 AI 生成向导 | 一句话 → 澄清选择题（含手动输入）→ 完整草稿 → 应用到编辑器，或一键复制 Schema 给编程 Agent |
 | 🌍 多语言 | 简体中文 / 繁體中文 / English / 日本語 / Deutsch / Français |
 | 📦 开箱即用 | 预设模板、撤回恢复、静默持久化、导入导出、首启引导，桌面 + 移动自适应布局 |
+| 🌗 深色模式 | 默认跟随系统，可手动切亮色/暗色 |
 
 ## ⚡ 快速开始
 
@@ -76,7 +77,7 @@ apps/web/         @playjev/web — Vite + React + Tailwind Web IDE（含开发�
 server/proxy.mjs  单进程服务：托管 apps/web/dist + /api/* 反代
 server/worker.ts  Cloudflare Workers 边缘反代（静态资源 + /api/*）
 functions/api/    Cloudflare Pages 反代（jev/systemone.ts + llm.ts）
-docs/jev/         TypeSafe 官方文档镜像（Markdown，2026-09 抓取）
+docs/jev/         TypeSafe 官方文档镜像（Markdown，2026-10 抓取）
 ```
 
 移动端（Expo）与桌面端（Tauri）壳复用 `@playjev/core`——P2 规划见 [DESIGN.md](./DESIGN.md)。

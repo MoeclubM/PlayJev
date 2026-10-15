@@ -30,7 +30,21 @@ export const questionDefSchema = z.discriminatedUnion("type", [
       falseDesc: entryValueSchema.optional(),
     }),
   }),
+  z.object({
+    id: z.string(),
+    type: z.literal("box"),
+    instructions: entryValueSchema,
+    criteria: z.object({ kind: z.literal("box") }),
+  }),
 ]);
+
+const projectImageSchema = z.object({
+  name: z.string(),
+  format: z.enum(["png", "jpg", "jpeg"]),
+  dataBase64: z.string(),
+  width: z.number(),
+  height: z.number(),
+});
 
 export const jevProjectSchema = z.object({
   version: z.literal(1),
@@ -38,6 +52,7 @@ export const jevProjectSchema = z.object({
   model: z.string().min(1),
   state: z.union([z.string(), entryValueSchema]),
   questions: z.array(questionDefSchema),
+  images: z.record(z.string(), projectImageSchema).optional(),
 });
 
 /** Validate an PlayJev project file. Returns a typed project or throws a ZodError. */

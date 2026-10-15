@@ -4,7 +4,7 @@
 
 # Primitives (Questions)
 
-> The three TypeSafe question types (Choice, Score, Noul), the typed answers they return, how to choose between them, and how to ask several at once.
+> The TypeSafe question types, the typed answers they return, how to choose between them, and how to ask several at once.
 
 export function TypesafeExample({example, display, title}) {
   const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
@@ -235,13 +235,13 @@ export function TypesafeExample({example, display, title}) {
     </div>;
 }
 
-TypeSafe's primitives are the small, typed building blocks you compose in code. They come in pairs: a question defines one judgment for a [System One model](/concepts/system-one) to make about a [state](/concepts/state), and its answer is the typed value that comes back. You compose the answers in your code to make decisions. There are three question types, each returning a different shape of answer.
+TypeSafe's primitives are the small, typed building blocks you compose in code. They come in pairs: a question defines one judgment for a [System One model](/concepts/system-one) to make about a [state](/concepts/state), and its answer is the typed value that comes back. You compose the answers in your code to make decisions. Each question type returns a different shape of answer.
 
-| Type                         | What it answers         | Returns                                          |
-| ---------------------------- | ----------------------- | ------------------------------------------------ |
-| [Choice](/primitives/choice) | Which of these options? | `choice`, `probabilities`, `confidence`          |
-| [Score](/primitives/score)   | Which level?            | `score`, `legend`, `probabilities`, `confidence` |
-| [Noul](/primitives/noul)     | Is this true?           | `noul` (0 to 1)                                  |
+| Type | What it answers | Returns |
+| - | - | - |
+| [Choice](/primitives/choice) | Which of these options? | `choice`, `probabilities`, `confidence` |
+| [Score](/primitives/score) | Which level? | `score`, `legend`, `probabilities`, `confidence` |
+| [Noul](/primitives/noul) | Is this true? | `noul` (0 to 1) |
 
 You can ask one question or send several together. Every question in a request sees the same state, is evaluated independently, and returns a typed answer under the ID you chose.
 
@@ -257,7 +257,7 @@ Every question has an ID, a `type`, and `instructions`. Choice and Score questio
 
 * ID. The key you pick, such as `refund_requested`. It identifies the answer in the response.
 * `type`. One of `choice`, `score`, or `noul`.
-* `instructions`. The question you are asking about the state. This is where your evaluation logic goes. Write it as a clear, specific question, or as a statement for the model to judge.
+* `instructions`. The question you are asking about the state. This is where your evaluation logic goes. Write it as a clear, specific question, or as a statement for the model to judge. A string is enough for most questions. It can also be an object or an array, which puts the question in one field and the data it refers to in others; see [Use structure in the questions](/concepts/how-to-build-with-system-one#use-structure-in-the-questions).
 * `criteria`. The possible answers: a map of options for a Choice question, an ordered list of levels for a Score, and an optional description of yes and no for a Noul. Each question type's page covers its shape.
 
 This question asks whether a customer requested a refund:
@@ -284,7 +284,7 @@ Pick the type that matches the shape of the answer you need.
 
 * **Score** fits when the answer falls on a spectrum and you can describe what each point on that spectrum means: bug severity, customer frustration, skill level. The levels are yours to define, and the model returns a position along them.
 
-* **Noul** fits a clean yes/no question where the probability itself is the useful signal: does this message report a bug, is the customer requesting a refund, does the resume mention distributed systems.
+* **Noul** fits a clean yes/no question where the probability itself is the useful signal: does this message contain personally identifiable information, is the customer requesting a refund, does the resume mention distributed systems.
 
 <Note>
   Use Noul for a yes/no judgment and Score to measure a position on a spectrum. "Is this candidate strong in Python?" needs a clear definition of "strong". A Noul value of 0.5 means the model gives yes and no equal probability. It does not mean the candidate has a medium skill level. An unclear definition makes that probability hard to interpret.
@@ -298,18 +298,18 @@ If two types both seem to fit, prefer the one whose answer your code can act on 
 
 Answers are primitives too. Each question type returns a typed value that your code can compare, threshold, sort, pass into further logic, or put into the state of a follow-up request (see [When one question depends on another](#when-one-question-depends-on-another)).
 
-| Type   | Answer fields                                    | How to read it                                                                                                                                                       |
-| ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Choice | `choice`, `probabilities`, `confidence`          | `choice` is the selected option. `probabilities` is the distribution across every option. `confidence` summarizes how peaked that distribution is.                   |
-| Score  | `score`, `legend`, `probabilities`, `confidence` | `score` is a position along your levels, and can fall between two of them. `legend` repeats the levels by number. `probabilities` is the distribution across levels. |
-| Noul   | `noul`                                           | The probability that the answer is yes. Near 1 is a strong yes, near 0 a strong no, near 0.5 uncertain. Noul has no separate `confidence`.                           |
+| Type | Answer fields | How to read it |
+| - | - | - |
+| Choice | `choice`, `probabilities`, `confidence` | `choice` is the selected option. `probabilities` is the distribution across every option. `confidence` summarizes how peaked that distribution is. |
+| Score | `score`, `legend`, `probabilities`, `confidence` | `score` is a position along your levels, and can fall between two of them. `legend` repeats the levels by number. `probabilities` is the distribution across levels. |
+| Noul | `noul` | The probability that the answer is yes. Near 1 is a strong yes, near 0 a strong no, near 0.5 uncertain. Noul has no separate `confidence`. |
 
 Two properties of these answers make them composable:
 
 * **Every answer is constrained to the options you supplied.** The model returns a probability distribution over your options or levels, never a value outside them. Your code never has to recover a value from generated prose.
 * **Every answer is independent.** One question's answer is not hidden context for another. You can add or remove questions without changing the others' results.
 
-[Confidence](/confidence) explains how `confidence` is derived from `probabilities` and how to use it to decide when to act automatically and when to escalate to a person.
+Some question types also return `confidence`; each type's page says whether its answers include it. [Confidence](/confidence) explains how to use it to decide when to act automatically and when to escalate to a person.
 
 ## Reference specific fields
 
@@ -441,17 +441,21 @@ See [client SDKs](/sdk) for installation and usage in your language.
 
 Ask every question your code might need, including ones whose answer only matters for some inputs, and let the code decide which answers to use. If a ticket turns out not to be a bug report, ignore the severity answer. We call this the [Speculative fan-out](/patterns/fan-out) pattern. The [Parallel questions cookbook](/cookbooks/parallel_questions) shows how batching 13 questions into one call is 11.5x cheaper and 9.6x faster than 13 separate calls, with no change in the answers.
 
-The number of questions in one request is limited only by the request's token budget, which the state and the questions share. The budget is around 32,000 tokens, roughly 150,000 characters of English text.
-
 <Tip>
   Coding agents fall into the one question per call habit more than people do. The [TypeSafe agent skill](/agent-skill#installation) tells your agent to put many questions in each call, including ones that only matter for some inputs.
 </Tip>
+
+### How many questions you can ask
+
+There is no limit on the number of questions in a request. What limits a request is its size: it has to fit the model's [per-request context and per-question context](/models#context-length).
+
+Questions are often short compared with the `state`, in which case the `state` takes up most of both. If your questions don't all fit in one request, one option is to spread them across several requests with the same `state`.
 
 ### Split a complex judgment into several questions
 
 A judgment that depends on several things is best split into one question per thing. Combine the answers in your code, giving each a weight for its relative importance. The weights are yours. When the combined result doesn't match what your team would decide, change them in code and run again. Adding questions barely changes the response time because they run in parallel within one request. The split costs a few extra question tokens.
 
-For example, ticket priority might be built from three Score questions: how severe the bug is, how frustrated the customer is, and how much the report gives an engineer to work with. The Score page walks through this request and the code that normalizes and weights the answers in [Splitting a complex judgment into several Scores](/primitives/score#splitting-a-complex-judgment-into-several-scores). This technique is called the [Composite scoring](/patterns/composite-scoring) pattern.
+For example, ticket priority might be built from three Score questions: how severe the bug is, how frustrated the customer is, and how much the report gives an engineer to work with. The Score page walks through this request and the code that normalizes and weights the answers in [Splitting a complex judgment into several Scores](/primitives/score#splitting-a-complex-judgment-into-several-score-questions). This technique is called the [Composite scoring](/patterns/composite-scoring) pattern.
 
 ### When one question depends on another
 
@@ -478,3 +482,6 @@ See [How to build with TypeSafe](/concepts/how-to-build-with-system-one) for gui
 </Columns>
 
 To see how these compose into system architectures, head to [Patterns](/patterns).
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

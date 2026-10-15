@@ -5,6 +5,8 @@ import {
   generateClarify,
   generateDraft,
   serializeRequest,
+  requestNeedsImagesHeader,
+  IMAGES_HEADER,
   type ClarifyQuestion,
   type JevProject,
 } from "@playjev/core";
@@ -132,7 +134,14 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
       ...serializeRequest(w.draft),
       model: w.draft.model || "jev-latest",
     };
-    const ok = await copyText(JSON.stringify(request, null, 2));
+    // Box/image requests fail with 400 unless the images header is sent —
+    // prefix a comment so agents copying this schema don't miss it.
+    const body = JSON.stringify(request, null, 2);
+    const hasBox = Object.values(request.questions).some((q) => q.type === "box");
+    const text = requestNeedsImagesHeader(request)
+      ? `// POST https://api.typesafe.ai/v1/systemone\n// Required header: ${IMAGES_HEADER}: true\n// (Images work on jev-latest+;${hasBox ? " this draft has a Box question so the model must be jev-preview;" : ""} images ride in top-level "assets" — see docs/jev/images.md)\n${body}`
+      : body;
+    const ok = await copyText(text);
     if (ok) {
       toast.success(t("toast.schemaCopied"));
     }
@@ -169,19 +178,19 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
       <DialogContent className="max-w-2xl w-[92vw] max-h-[85vh] flex flex-col overflow-hidden p-0 gap-0">
         {/* Pinned Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4 shrink-0 bg-white">
+        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 px-6 py-4 shrink-0 bg-white dark:bg-zinc-900">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-indigo-600" />
-            <DialogTitle className="text-base font-semibold text-zinc-900">{t("ai.title")}</DialogTitle>
+            <DialogTitle className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{t("ai.title")}</DialogTitle>
           </div>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300">
             {w.step} / 3
           </span>
         </div>
 
         {w.busy && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80 backdrop-blur-xs">
-            <div className="flex items-center gap-2 text-sm font-medium text-indigo-600">
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80 dark:bg-zinc-900/75 backdrop-blur-xs">
+            <div className="flex items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">
               <Loader2 size={18} className="animate-spin" /> {t("common.loading")}
             </div>
           </div>
@@ -191,15 +200,15 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-6">
           {w.step === 1 && (
             <div className="flex flex-col gap-3">
-              <div className="text-sm font-medium text-zinc-800">{t("ai.step1Title")}</div>
-              <p className="text-xs text-zinc-400">{t("ai.step1Hint")}</p>
+              <div className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{t("ai.step1Title")}</div>
+              <p className="text-xs text-zinc-400 dark:text-zinc-500">{t("ai.step1Hint")}</p>
               <Textarea
                 className="min-h-32 text-sm leading-relaxed"
                 placeholder={t("ai.step1Placeholder")}
                 value={w.description}
                 onChange={(e) => patch({ description: e.target.value })}
               />
-              <label className="flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={w.includeCurrent}
@@ -215,13 +224,13 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
           {w.step === 2 && (
             <div className="flex flex-col gap-4">
               <div>
-                <div className="text-sm font-medium text-zinc-800">{t("ai.step2Title")}</div>
-                <p className="mt-0.5 text-xs text-zinc-400">{t("ai.step2Hint")}</p>
+                <div className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{t("ai.step2Title")}</div>
+                <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{t("ai.step2Hint")}</p>
               </div>
               {w.clarify.map((q, qi) => (
-                <div key={qi} className="rounded-lg border border-zinc-200 p-3 bg-white shadow-2xs">
+                <div key={qi} className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-white dark:bg-zinc-900 shadow-2xs">
                   <div className="mb-2 flex items-start gap-2">
-                    <span className="text-sm font-medium text-zinc-800">{q.question}</span>
+                    <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{q.question}</span>
                     <Badge tone={q.multiSelect ? "sky" : "zinc"} className="ml-auto shrink-0">
                       {q.multiSelect ? t("ai.multi") : t("ai.single")}
                     </Badge>
@@ -238,13 +247,13 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
                           className={cn(
                             "rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors",
                             selected
-                              ? "border-indigo-500 bg-indigo-50 text-indigo-700 font-medium"
-                              : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
+                              ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-medium"
+                              : "border-zinc-200 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
                           )}
                         >
                           <span className="block font-medium">{opt.label}</span>
                           {opt.description && (
-                            <span className="mt-0.5 block text-[11px] text-zinc-400">{opt.description}</span>
+                            <span className="mt-0.5 block text-[11px] text-zinc-400 dark:text-zinc-500">{opt.description}</span>
                           )}
                         </button>
                       );
@@ -252,8 +261,8 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
                   </div>
 
                   {/* Manual / Custom Input Option */}
-                  <div className="mt-2.5 flex items-center gap-2 border-t border-zinc-100 pt-2">
-                    <span className="text-[11px] font-medium text-zinc-500 shrink-0">
+                  <div className="mt-2.5 flex items-center gap-2 border-t border-zinc-100 dark:border-zinc-800 pt-2">
+                    <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
                       {t("ai.manualInput")}:
                     </span>
                     <input
@@ -261,13 +270,13 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
                       value={w.customInputs[qi] ?? ""}
                       onChange={(e) => updateCustomInput(qi, e.target.value)}
                       placeholder={t("ai.customInputPlaceholder")}
-                      className="h-7 flex-1 rounded-md border border-zinc-200 bg-zinc-50/50 px-2.5 text-xs text-zinc-700 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition-colors"
+                      className="h-7 flex-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 px-2.5 text-xs text-zinc-700 dark:text-zinc-300 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none transition-colors"
                     />
                     {w.customInputs[qi] ? (
                       <button
                         type="button"
                         onClick={() => updateCustomInput(qi, "")}
-                        className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+                        className="rounded p-1 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-600 dark:hover:text-zinc-300"
                         title={t("common.clear")}
                       >
                         <X size={12} />
@@ -283,13 +292,13 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
           {w.step === 3 && w.draft && (
             <div className="flex flex-col gap-3">
               <div>
-                <div className="text-sm font-medium text-zinc-800">{t("ai.step3Title")}</div>
-                <p className="mt-0.5 text-xs text-zinc-400">{t("ai.step3Hint")}</p>
+                <div className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{t("ai.step3Title")}</div>
+                <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{t("ai.step3Hint")}</p>
               </div>
 
-              <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-2xs">
-                <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 bg-zinc-50/50 px-3 py-2">
-                  <span className="text-sm font-semibold text-zinc-800">{w.draft.name || "—"}</span>
+              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-2xs">
+                <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 px-3 py-2">
+                  <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{w.draft.name || "—"}</span>
                   <Badge tone="indigo">{w.draft.model}</Badge>
                   <Badge tone="zinc">{t("ai.draftQuestions", { count: w.draft.questions.length })}</Badge>
                   <Button
@@ -305,16 +314,16 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
                   <StateSummary draft={w.draft} />
                   <div className="flex flex-col gap-2">
                     {w.draft.questions.map((q) => (
-                      <div key={q.id} className="rounded-md border border-zinc-100 bg-zinc-50/60 p-2.5 text-xs">
+                      <div key={q.id} className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-2.5 text-xs">
                         <div className="flex items-center gap-2">
                           <Badge
-                            tone={q.type === "choice" ? "indigo" : q.type === "score" ? "amber" : "emerald"}
+                            tone={q.type === "choice" ? "indigo" : q.type === "score" ? "amber" : q.type === "box" ? "sky" : "emerald"}
                             className="shrink-0"
                           >
                             {q.type}
                           </Badge>
-                          <span className="font-mono font-medium text-zinc-800 shrink-0">{q.id}</span>
-                          <span className="ml-auto shrink-0 text-[11px] text-zinc-400">
+                          <span className="font-mono font-medium text-zinc-800 dark:text-zinc-200 shrink-0">{q.id}</span>
+                          <span className="ml-auto shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500">
                             {q.type === "choice"
                               ? t("ai.choiceOptions", { count: (q.criteria as { options: unknown[] }).options.length })
                               : q.type === "score"
@@ -322,7 +331,7 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
                                 : ""}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-zinc-600 break-words leading-relaxed">
+                        <p className="mt-1.5 text-zinc-600 dark:text-zinc-300 break-words leading-relaxed">
                           {typeof q.instructions === "string" ? q.instructions : JSON.stringify(q.instructions)}
                         </p>
                       </div>
@@ -336,7 +345,7 @@ export function AIGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
         </div>
 
         {/* Pinned Footer */}
-        <div className="shrink-0 border-t border-zinc-100 px-6 py-3.5 bg-zinc-50/70 flex items-center justify-between">
+        <div className="shrink-0 border-t border-zinc-100 dark:border-zinc-800 px-6 py-3.5 bg-zinc-50/70 dark:bg-zinc-900/40 flex items-center justify-between">
           {w.step === 1 && (
             <>
               <Button variant="outline" size="sm" onClick={reset}>
@@ -388,20 +397,20 @@ function StateSummary({ draft }: { draft: JevProject }) {
   if (typeof draft.state === "string") {
     if (!draft.state.trim()) {
       return (
-        <p className="rounded bg-zinc-50 p-2 text-xs italic text-zinc-400">
+        <p className="rounded bg-zinc-50 dark:bg-zinc-900/70 p-2 text-xs italic text-zinc-400 dark:text-zinc-500">
           (空状态)
         </p>
       );
     }
     return (
-      <p className="rounded bg-zinc-50 p-2 text-xs leading-relaxed text-zinc-600 break-words">
+      <p className="rounded bg-zinc-50 dark:bg-zinc-900/70 p-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 break-words">
         {draft.state.length > 300 ? `${draft.state.slice(0, 300)}…` : draft.state}
       </p>
     );
   }
   const keys = Object.keys(draft.state as Record<string, unknown>);
   return (
-    <p className="rounded bg-zinc-50 p-2 text-xs text-zinc-600 break-words">
+    <p className="rounded bg-zinc-50 dark:bg-zinc-900/70 p-2 text-xs text-zinc-600 dark:text-zinc-300 break-words">
       {t("state.tabJson")}: {keys.join(" · ")}
     </p>
   );
@@ -410,7 +419,7 @@ function StateSummary({ draft }: { draft: JevProject }) {
 function ErrorBox({ message }: { message: string }) {
   const t = useT();
   return (
-    <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 break-words">
+    <div className="rounded-md border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs text-red-700 dark:text-red-400 break-words">
       {t("ai.errorGenerate", { message })}
     </div>
   );

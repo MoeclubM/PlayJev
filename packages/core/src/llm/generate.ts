@@ -41,6 +41,7 @@ const draftSchema = z.object({
         instructions: z.string(),
         criteria: z.object({ true: z.string().optional(), false: z.string().optional() }).optional(),
       }),
+      z.object({ type: z.literal("box"), instructions: z.string() }),
     ])
   ),
 });
@@ -143,6 +144,8 @@ function draftToProject(draft: z.infer<typeof draftSchema>): JevProject {
       });
     } else if (q.type === "score") {
       questions.push({ id, type: "score", instructions: q.instructions, criteria: { kind: "score", levels: q.criteria } });
+    } else if (q.type === "box") {
+      questions.push({ id, type: "box", instructions: q.instructions, criteria: { kind: "box" } });
     } else {
       questions.push({
         id,

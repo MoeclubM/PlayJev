@@ -1,4 +1,4 @@
-import { ListChecks, CircleCheck, Gauge } from "lucide-react";
+import { ListChecks, CircleCheck, Gauge, ScanSearch } from "lucide-react";
 import type { QuestionTab, QuestionType } from "@playjev/core";
 import { useProject, useT, useActions } from "@/hooks";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ const ADD_BUTTONS: { type: QuestionType; icon: typeof ListChecks; iconClass: str
   { type: "choice", icon: ListChecks, iconClass: "text-indigo-500", labelKey: "questions.addChoice" },
   { type: "score", icon: Gauge, iconClass: "text-amber-500", labelKey: "questions.addScore" },
   { type: "noul", icon: CircleCheck, iconClass: "text-emerald-500", labelKey: "questions.addNoul" },
+  { type: "box", icon: ScanSearch, iconClass: "text-sky-500", labelKey: "questions.addBox" },
 ];
 
 /**
@@ -26,7 +27,7 @@ export function QuestionSection({ className }: { className?: string }) {
   return (
     <section className={cn("flex min-h-0 flex-1 flex-col", className)}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
-        <h2 className="text-sm font-semibold text-zinc-800">{t("questions.title")}</h2>
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t("questions.title")}</h2>
         <div className="flex flex-wrap items-center gap-1.5">
           {ADD_BUTTONS.map(({ type, icon: Icon, iconClass, labelKey }) => (
             <Button key={type} size="sm" variant="outline" onClick={() => actions.addQuestion(type)}>
@@ -67,7 +68,7 @@ function QuestionJsonMode() {
         value={questionJsonText}
         onChange={(e) => actions.setQuestionJsonText(e.target.value)}
       />
-      <p className={cn("text-xs", questionJsonValid ? "text-zinc-400" : "text-red-600")}>
+      <p className={cn("text-xs", questionJsonValid ? "text-zinc-400 dark:text-zinc-500" : "text-red-600 dark:text-red-400")}>
         {questionJsonValid ? t("question.jsonHint") : t("question.jsonInvalid", { error: questionJsonError ?? "" })}
       </p>
     </div>
@@ -81,7 +82,7 @@ export function QuestionList() {
 
   if (questions.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-zinc-200 p-6 text-center text-sm text-zinc-400">
+      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 p-6 text-center text-sm text-zinc-400 dark:text-zinc-500">
         {t("questions.empty")}
       </div>
     );

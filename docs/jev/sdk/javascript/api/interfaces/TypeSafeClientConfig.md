@@ -32,6 +32,21 @@ API root; falls back to `TYPESAFE_BASE_URL`, then `https://api.typesafe.ai`.
 
 ***
 
+<a id="sdk-compression" />
+
+### compression?
+
+```ts theme={null}
+optional compression?: Compression;
+```
+
+Request body compression, sent as `Content-Encoding`. Default: `"zstd"` on runtimes that
+have it (Node.js 22.15 or newer), otherwise `false`. Bodies under 1 KiB are always sent
+uncompressed. Pass `false` to send all bodies uncompressed, for example to an API that
+doesn't accept compressed requests.
+
+***
+
 <a id="sdk-dangerouslyallowbrowser" />
 
 ### dangerouslyAllowBrowser?
@@ -127,3 +142,6 @@ optional timeout?: number;
 ```
 
 Timeout per attempt in milliseconds, without a total retry budget. Default: 10000.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

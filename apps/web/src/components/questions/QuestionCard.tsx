@@ -9,10 +9,11 @@ import { ScoreCriteriaEditor } from "./ScoreCriteriaEditor";
 import { NoulCriteriaEditor } from "./NoulCriteriaEditor";
 import { cn } from "@/lib/utils";
 
-const TYPE_TONE: Record<QuestionType, "indigo" | "amber" | "emerald"> = {
+const TYPE_TONE: Record<QuestionType, "indigo" | "amber" | "emerald" | "sky"> = {
   choice: "indigo",
   score: "amber",
   noul: "emerald",
+  box: "sky",
 };
 
 export function QuestionCard({ question, index, total }: { question: QuestionDef; index: number; total: number }) {
@@ -21,8 +22,8 @@ export function QuestionCard({ question, index, total }: { question: QuestionDef
   const q = question as TypedQuestion;
 
   return (
-    <article className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center gap-1.5 border-b border-zinc-100 px-3 py-2">
+    <article className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+      <header className="flex flex-wrap items-center gap-1.5 border-b border-zinc-100 dark:border-zinc-800 px-3 py-2">
         <Badge tone={TYPE_TONE[q.type]} title={q.type}>
           {t(`question.type.${q.type}`)}
         </Badge>
@@ -43,6 +44,7 @@ export function QuestionCard({ question, index, total }: { question: QuestionDef
             <SelectItem value="choice">{t("question.type.choice")}</SelectItem>
             <SelectItem value="score">{t("question.type.score")}</SelectItem>
             <SelectItem value="noul">{t("question.type.noul")}</SelectItem>
+            <SelectItem value="box">{t("question.type.box")}</SelectItem>
           </SelectContent>
         </Select>
         <div className="ml-auto flex items-center gap-0.5">
@@ -72,12 +74,15 @@ export function QuestionCard({ question, index, total }: { question: QuestionDef
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <Label>{t("question.criteria")}</Label>
-          {q.type === "choice" && <ChoiceCriteriaEditor question={q} />}
-          {q.type === "score" && <ScoreCriteriaEditor question={q} />}
-          {q.type === "noul" && <NoulCriteriaEditor question={q} />}
-        </div>
+        {q.type !== "box" && (
+          <div className="flex flex-col gap-1">
+            <Label>{t("question.criteria")}</Label>
+            {q.type === "choice" && <ChoiceCriteriaEditor question={q} />}
+            {q.type === "score" && <ScoreCriteriaEditor question={q} />}
+            {q.type === "noul" && <NoulCriteriaEditor question={q} />}
+          </div>
+        )}
+        {q.type === "box" && <p className="text-xs text-zinc-400 dark:text-zinc-500">{t("box.hint")}</p>}
       </div>
     </article>
   );
@@ -103,7 +108,7 @@ export function IconBtn({
       title={title}
       disabled={disabled}
       onClick={onClick}
-      className={cn(destructive && "hover:bg-red-50 hover:text-red-600")}
+      className={cn(destructive && "hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400")}
     >
       {children}
     </Button>

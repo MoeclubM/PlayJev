@@ -22,7 +22,7 @@ A question that selects between named alternatives.
 criteria: T;
 ```
 
-Descriptions of the available outcomes.
+Descriptions of the available outcomes; at least one label is required.
 
 ***
 
@@ -45,3 +45,6 @@ The question as text, a JSON object, or an array; optional or `null`.
 ```ts theme={null}
 type: "choice";
 ```
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

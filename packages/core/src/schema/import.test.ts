@@ -83,4 +83,36 @@ describe("importProject", () => {
     });
     expect(result.ok).toBe(false);
   });
+
+  it("accepts a box question", () => {
+    const result = importProject({
+      state: { photo: "img_1" },
+      model: "jev-preview",
+      questions: { mug: { type: "box", instructions: "the coffee mug in `photo`" } },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.project.questions[0]).toEqual({
+      id: "mug",
+      type: "box",
+      instructions: "the coffee mug in `photo`",
+      criteria: { kind: "box" },
+    });
+  });
+
+  it("imports base64 assets and drops multipart part assets", () => {
+    const result = importProject({
+      state: { photo: "img_1" },
+      model: "jev-preview",
+      assets: {
+        img_1: { type: "image", format: "jpg", data_base64: "AAAA" },
+        img_2: { type: "image", part: "upload" },
+      },
+      questions: { mug: { type: "box", instructions: "the mug in `photo`" } },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(Object.keys(result.project.images ?? {})).toEqual(["img_1"]);
+    expect(result.project.images!["img_1"]).toMatchObject({ format: "jpg", dataBase64: "AAAA" });
+  });
 });

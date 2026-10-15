@@ -24,11 +24,15 @@ export const ja: Dictionary = {
   "oobe.skipLater": "スキップ(後から設定で構成)",
 
   "common.rename": "名前を変更",
-  "settings.modelHint": "すべてのリクエストで送信されます。利用可能なモデルはモデルページを参照。",
+  "common.clear": "クリア",
+  "settings.modelHint": "すべてのリクエストで送信されます。任意の Jev モデル名を指定できます。",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "AI 生成",
   "topbar.copyRequest": "リクエストをコピー",
+  "topbar.copyJson": "JSON ボディをコピー",
+  "topbar.copyCurl": "cURL コマンドをコピー",
+  "topbar.copyPython": "Python コードをコピー",
   "topbar.settings": "設定",
   "topbar.model": "モデル",
 
@@ -74,7 +78,7 @@ export const ja: Dictionary = {
   "state.textPlaceholder": "評価するテキストを入力…",
   "state.textHint": "最もシンプルな形式:評価対象のテキスト1段分。",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "オブジェクト/配列形式。ドキュメントは説明的な名前のフィールドを持つオブジェクトを推奨しています。",
+  "state.jsonHint": "オブジェクト/配列形式。質問から参照しやすいよう、説明的な名前のフィールドを推奨します。",
   "state.jsonInvalid": "JSON が無効:{error}",
   "state.treeHint": "キー名・値・型は直接編集できます。ノードのパスをコピーし、質問文で `ticket.messages[0].text` のようにバッククォートで参照します。",
   "state.treeEmpty": "状態が空です。先に「テキスト」か「JSON」で入力するか、オブジェクトに変換して始めてください。",
@@ -104,6 +108,7 @@ export const ja: Dictionary = {
   "questions.addChoice": "Choice — 選択肢から選ぶ",
   "questions.addScore": "Score — 段階で評価する",
   "questions.addNoul": "Noul — はい/いいえ判定",
+  "questions.addBox": "Box — 画像内で探す",
   "questions.empty": "まだ質問がありません。「質問を追加」で始めるか、「AI 生成」で説明文から始めてください。",
   "question.tabBuilder": "ビルダー",
   "question.tabJson": "JSON",
@@ -120,7 +125,8 @@ export const ja: Dictionary = {
     "question.type.choice": "選択",
   "question.type.score": "スコア",
   "question.type.noul": "はい/いいえ",
-"question.criteria": "回答候補(criteria)",
+  "question.type.box": "位置検出",
+  "question.criteria": "回答候補(criteria)",
 
   // choice editor
   "choice.addOption": "選択肢を追加",
@@ -138,6 +144,24 @@ export const ja: Dictionary = {
   "noul.trueLabel": "yes(1 に近い)の意味…",
   "noul.falseLabel": "no(0 に近い)の意味…",
   "noul.hint": "0.5 は「中程度」ではなく「判断できない」を意味します。",
+
+  // box
+  "box.hint": "画像内の対象を検出し、正規化バウンディングボックス(0–1)を返します。criteria なし。Jev 1.14(jev-preview)が必要です。",
+  "box.scoreLabel": "バウンディングボックス",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "プレビューできる画像がプロジェクトにありません。",
+
+  // images pane
+  "images.title": "画像",
+  "images.add": "画像を追加",
+  "images.hint": "PNG/JPEG。参照 id を state・説明・候補のテキストに書き込むと、送信時に assets として組み立てられます。",
+  "images.empty": "画像はまだありません。追加後、参照 id を state や質問に書き込んでください。",
+  "images.copyRef": "参照 id をコピー",
+  "images.delete": "画像を削除",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "未参照(送信時は除外)",
+  "images.invalidFormat": "PNG / JPEG のみ対応しています:{name}",
+  "images.readError": "画像の読み込みに失敗しました:{name}",
 
   // preview
 
@@ -166,7 +190,10 @@ export const ja: Dictionary = {
   "choice.probabilities": "選択肢の確率",
   "score.scoreLabel": "スコア",
   "debug.rawJson": "生の JSON",
+  "error.http400": "リクエストが拒否されました(400):{message}",
   "error.http401": "API キーが無効または未設定(401)。設定を確認してください。",
+  "error.http413": "リクエスト本文が 32 MiB 上限を超えています(413)。画像を圧縮するか分割してください。",
+  "error.http415": "未対応のエンコーディングです(415):{message}",
   "error.http422": "リクエストがサーバー側の検証に失敗しました(422):{message}",
   "error.http429": "レート制限(429)。自動バックオフリトライでも失敗しました。後でもう一度お試しください。",
   "error.http529": "サーバーが過負荷です(529)。自動バックオフリトライでも失敗しました。後でお試しください。",
@@ -191,10 +218,15 @@ export const ja: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "Jev サービス URL。既定は公式エンドポイント。プロキシや自前ミラーを使う場合のみ変更。空欄は既定値扱い。",
   "settings.model": "モデル",
+  "settings.theme": "外観",
+  "settings.themeHint": "自動はシステム設定に従います。ライト/ダークを固定することもできます。",
+  "settings.theme.auto": "自動",
+  "settings.theme.light": "ライト",
+  "settings.theme.dark": "ダーク",
   "settings.confidenceThresholds": "信頼度しきい値(3 段階)",
   "settings.thresholdHigh": "高 ≥",
   "settings.thresholdLow": "低 <",
-  "settings.thresholdHint": "ドキュメントの 3 段階ルーティングに対応:高=自動実行、中=確認、低=人間へ。",
+  "settings.thresholdHint": "3 段階ルーティング:高=自動実行、中=確認、低=人間へ。",
 
   // AI wizard
   "ai.title": "AI で Jev リクエストを生成",
@@ -221,18 +253,22 @@ export const ja: Dictionary = {
   // templates
   "template.newProject": "新規プロジェクト",
   "template.newEmpty": "空白プロジェクト",
-  "template.triage.name": "複合質問例(選択/スコア/是非)",
-  "template.triage.description": "Choice + Score + Noul の組み合わせ(クイックスタート例)",
-  "template.ecommerce.name": "選択問題例(5 問)",
-  "template.ecommerce.description": "投機的質問を 1 リクエストで(Choice ページの例)",
-  "template.bugScore.name": "スコア例(3 段階)",
-  "template.bugScore.description": "3×Score をコードで重み付け(Score ページの例)",
-  "template.refund.name": "是非判断例(3 問)",
-  "template.refund.description": "状態+ポリシー+3 つの Noul(バッククォート参照の例)",
-  "template.email.name": "複合質問例 2(分類+是非+スコア)",
-  "template.email.description": "Choice 意図分類 + Noul + 緊急度 Score",
-  "template.resume.name": "複合質問例 3(是非+スコア)",
-  "template.resume.description": "Noul + Score の組み合わせで候補者を評価",
+  "template.triage.name": "問い合わせ振り分け(選択+スコア+是非)",
+  "template.triage.description": "1 件のサポートメッセージ:部門分類・感情スコア・緊急度判定",
+  "template.ecommerce.name": "アフターサポート振り分け(選択)",
+  "template.ecommerce.description": "1 リクエストに 5 つの選択問題。うち 2 つは振り分けが該当したときだけ意味を持つ先回り質問",
+  "template.bugScore.name": "バグ報告の評価(スコア)",
+  "template.bugScore.description": "深刻度・感情・報告品質の 3 スコア。重み付けはコード側で",
+  "template.refund.name": "返金チェック(是非)",
+  "template.refund.description": "返金依頼・二重請求・ポリシーの 3 つを独立に判定",
+  "template.moderation.name": "チャットモデレーション(選択+是非)",
+  "template.moderation.description": "メッセージを分類し、有害とネタバレを検出。表示・非表示・ぼかしはコードで判断",
+  "template.guardrails.name": "LLM ガードレール(是非×4+スコア)",
+  "template.guardrails.description": "脱獄・有害依頼・医療アドバイス・自傷の兆候をスクリーニングし、危害の程度を評価",
+  "template.foundDog.name": "写真照合(画像)",
+  "template.foundDog.description": "state の写真と、質問内で指定した迷い犬ポスターが同じ犬かを照合",
+  "template.mugBox.name": "マグカップ検出(Box)",
+  "template.mugBox.description": "見えるかの判定とバウンディングボックス。jev-preview が必要",
 
   // import/export
   "import.invalid": "インポート失敗:{error}",
@@ -241,7 +277,7 @@ export const ja: Dictionary = {
 
   // toasts
   "toast.copied": "クリップボードにコピーしました",
-  "toast.schemaCopied": "Agent 開発用 Schema をクリップボードにコピーしました",
+  "toast.schemaCopied": "Agent スキーマをクリップボードにコピーしました",
   "toast.templateLoaded": "テンプレートを読み込みました",
   "toast.newProject": "新しい空白プロジェクトを作成しました",
   "toast.aiApplied": "AI ドラフトをエディタに適用しました",
@@ -250,6 +286,7 @@ export const ja: Dictionary = {
   "toast.saved": "現在の構成と結果を保存しました",
   "toast.savedLoaded": "「{name}」を読み込みました",
   "toast.savedDeleted": "「{name}」を削除しました",
+  "toast.templateDeleted": "テンプレート「{name}」を削除しました",
 
   // lint messages
   "lint.stateJsonInvalid": "状態の JSON を解析できません:{error}",
@@ -276,4 +313,12 @@ export const ja: Dictionary = {
   "lint.stateEmptyKey": "状態に空のフィールド名があります。",
   "lint.stateDuplicateKey": "状態のフィールド名「{key}」が重複しています。",
   "lint.cjkState": "CJK コンテンツを検出:Jev は主に英語で学習しており、非英語の精度は低めです。自分のデータでテストし、信頼度に注意してください。",
+  "lint.boxHasCriteria": "Box 質問に criteria は不要です(送信時は無視されます)。",
+  "lint.boxModelUnsupported": "Box には Jev 1.14(jev-preview または jev-1.14.0)が必要です。現在は {model} です。",
+  "lint.boxNoImage": "Box 質問にはリクエスト内に少なくとも 1 枚の画像が必要です。",
+  "lint.imagesModelUnsupported": "モデル {model} は画像に対応していない可能性があります(jev-1.13+ が必要)。",
+  "lint.imageInvalid": "画像 {ref} が API 制限に違反しています:{reason}。",
+  "lint.imageUnreferenced": "画像 {ref} はどこからも参照されておらず、送信時は除外されます。",
+  "lint.bodyTooLarge": "リクエスト本文は約 {mb} MiB で、32 MiB 上限を超えています。",
+  "lint.imagesNearLimit": "画像の合計が 32 MiB 上限に近づいています。サーバー側処理後に超過する可能性があります。",
 };

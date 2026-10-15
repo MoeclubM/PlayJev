@@ -34,8 +34,10 @@ export {
   LLM_PROXY_PATH,
   DEFAULT_CONFIDENCE_HIGH,
   DEFAULT_CONFIDENCE_LOW,
+  THEME_MODES,
+  DEFAULT_THEME,
 } from "./store/settingsStore";
-export type { SettingsState, JevApiSettings, LlmApiSettings, LlmProtocol } from "./store/settingsStore";
+export type { SettingsState, JevApiSettings, LlmApiSettings, LlmProtocol, ThemeMode } from "./store/settingsStore";
 
 // lint
 export { lintProject, extractBacktickPaths, containsCjk, findDuplicateJsonKeys } from "./lint/rules";
@@ -85,6 +87,33 @@ export { fr } from "./i18n/locales/fr";
 // jev client
 export { evaluate, defaultBackoffMs, errorKeyForStatus, extractServerMessage, JevApiError } from "./jev/client";
 export type { JevClientConfig, EvaluateOptions } from "./jev/client";
+export {
+  IMAGES_HEADER,
+  IMAGE_MIN_SIDE,
+  IMAGE_MAX_SIDE,
+  IMAGE_MIN_PIXELS,
+  IMAGE_MAX_PIXELS,
+  IMAGE_MAX_FILE_BYTES,
+  ASSETS_BODY_LIMIT_BYTES,
+  makeImageRef,
+  uniqueImageRef,
+  imageDataUrl,
+  imageFileBytes,
+  validateImage,
+  serializeImageAsset,
+  collectRequestTexts,
+  findUsedRefs,
+  serializeAssets,
+  requestNeedsImagesHeader,
+  modelSupportsBox,
+  modelSupportsImages,
+  formatBytes,
+  parseDataUrl,
+  entryTexts,
+  buildCurl,
+  buildPython,
+} from "./jev/assets";
+export type { ImageFormat } from "./jev/assets";
 
 // llm
 export { PROVIDER_PRESETS } from "./llm/providers";

@@ -2,8 +2,11 @@ import type { EntryValue, JevProject } from "../types/project";
 import { questionJson } from "../schema/serialize";
 
 /**
- * Budgets from docs/jev/models.md (Jev 1.13):
+ * Budgets from docs/jev/models.md (Jev 1.13/1.14 share the same budgets):
  * 64k tokens per request; 32k tokens for the state plus the longest question.
+ * Image tokens also count toward these budgets but have no published
+ * estimation formula yet (docs/jev/images.md#image-tokens), so the estimate
+ * below covers text only — requests with images under-report.
  */
 export const BUDGET_TOTAL = 64_000;
 export const BUDGET_STATE_PLUS_LONGEST = 32_000;

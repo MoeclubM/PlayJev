@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FilePlus2, FolderOpen, PanelLeftClose, PanelLeftOpen, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { createEmptyProject, TEMPLATES } from "@playjev/core";
-import { projectStore, useProject, useSettings, useT } from "@/hooks";
+import { createEmptyProject, TEMPLATES, DEFAULT_MODEL } from "@playjev/core";
+import { projectStore, settingsStore, useProject, useSettings, useT } from "@/hooks";
 import { cn } from "@/lib/utils";
 
 type ListItem =
@@ -103,7 +103,13 @@ export function AppSidebar({
       toast.success(t("toast.newProject"));
     } else if (item.kind === "template") {
       const tpl = TEMPLATES.find((x) => x.id === item.id)!;
-      store.loadProject(tpl.build(locale));
+      const built = tpl.build(locale);
+      store.loadProject(built);
+      // Templates may pin a model (e.g. Box needs jev-preview) — sending and
+      // lint both read the settings model, so sync it to keep the example runnable.
+      if (built.model && built.model !== DEFAULT_MODEL) {
+        settingsStore.getState().setJev({ model: built.model });
+      }
       toast.success(t("toast.templateLoaded"));
     } else {
       store.loadSaved(item.id);
@@ -115,18 +121,18 @@ export function AppSidebar({
   return (
     <aside
       className={cn(
-        "flex shrink-0 flex-col overflow-hidden border-r border-zinc-200 bg-white transition-all",
+        "flex shrink-0 flex-col overflow-hidden border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-[width]",
         collapsed ? "w-12" : "w-60"
       )}
     >
       <div className="flex items-center justify-between px-2 py-2">
-        {!collapsed && <span className="px-1 text-xs font-semibold text-zinc-400">{t("app.title")}</span>}
+        {!collapsed && <span className="px-1 text-xs font-semibold text-zinc-400 dark:text-zinc-500">{t("app.title")}</span>}
         {mobile ? (
           <button
             type="button"
             title={t("common.close")}
             onClick={() => onClose?.()}
-            className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+            className="rounded p-1.5 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300"
           >
             <X size={16} />
           </button>
@@ -135,7 +141,7 @@ export function AppSidebar({
             type="button"
             title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
             onClick={() => setCollapsed(!collapsed)}
-            className={cn("rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700", collapsed && "mx-auto")}
+            className={cn("rounded p-1.5 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300", collapsed && "mx-auto")}
           >
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
@@ -148,15 +154,15 @@ export function AppSidebar({
             type="button"
             title={t("storage.menu")}
             onClick={() => setCollapsed(false)}
-            className="rounded p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
+            className="rounded p-2 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-800 dark:hover:text-zinc-200"
           >
             <FilePlus2 size={17} />
           </button>
         </div>
       ) : (
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-3">
-          <div className="px-2 pb-1 text-xs font-semibold text-zinc-400">{t("storage.menu")}</div>
-          {items.length === 0 && <div className="px-2 py-1 text-xs text-zinc-400">{t("storage.empty")}</div>}
+          <div className="px-2 pb-1 text-xs font-semibold text-zinc-400 dark:text-zinc-500">{t("storage.menu")}</div>
+          {items.length === 0 && <div className="px-2 py-1 text-xs text-zinc-400 dark:text-zinc-500">{t("storage.empty")}</div>}
           {items.map((item) => {
             const isRenaming =
               renaming !== null &&
@@ -187,14 +193,14 @@ export function AppSidebar({
                     onClick={() => load(item)}
                     onContextMenu={(e) => openMenu(e, item)}
                     title={desc || undefined}
-                    className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-sm text-zinc-700 hover:bg-indigo-50 hover:text-indigo-700"
+                    className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-sm text-zinc-700 dark:text-zinc-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-300"
                   >
                     <span className="flex items-center gap-1.5">
-                      {Icon && <Icon size={13} className="shrink-0 text-zinc-400" />}
+                      {Icon && <Icon size={13} className="shrink-0 text-zinc-400 dark:text-zinc-500" />}
                       <span className="block truncate">{name}</span>
                       {hasRun && <span className="shrink-0 text-emerald-500">✓</span>}
                     </span>
-                    {desc && <span className="block truncate text-[11px] text-zinc-400">{desc}</span>}
+                    {desc && <span className="block truncate text-[11px] text-zinc-400 dark:text-zinc-500">{desc}</span>}
                   </button>
                 )}
               </div>
@@ -206,13 +212,13 @@ export function AppSidebar({
       {menu && (
         <div
           ref={menuRef}
-          className="fixed z-50 min-w-36 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg"
+          className="fixed z-50 min-w-36 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-1 shadow-lg"
           style={{ left: menu.x, top: menu.y }}
         >
           {menu.item.kind !== "blank" && (
             <button
               type="button"
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100"
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               onClick={() => startRename(menu.item)}
             >
               <Pencil size={13} /> {t("common.rename")}
@@ -221,7 +227,7 @@ export function AppSidebar({
           {menu.item.kind !== "blank" && (
             <button
               type="button"
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-600 hover:bg-red-50"
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
               onClick={() => deleteItem(menu.item)}
             >
               <Trash2 size={13} /> {t("question.delete")}

@@ -24,11 +24,15 @@ export const zhCN: Dictionary = {
   "oobe.skipLater": "跳过,稍后在设置中配置",
 
   "common.rename": "重命名",
-  "settings.modelHint": "随每个请求发送;在模型页可查看全部可用型号。",
+  "common.clear": "清除",
+  "settings.modelHint": "随每个请求发送;可填写任意 Jev 模型名。",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "AI 生成",
   "topbar.copyRequest": "复制请求",
+  "topbar.copyJson": "复制 JSON 请求体",
+  "topbar.copyCurl": "复制 cURL 命令",
+  "topbar.copyPython": "复制 Python 代码",
   "topbar.settings": "设置",
   "topbar.model": "模型",
 
@@ -72,7 +76,7 @@ export const zhCN: Dictionary = {
   "state.textPlaceholder": "输入要评估的文本…",
   "state.textHint": "最简单的形式:一段要评估的文本。",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "对象/数组形式。文档建议优先使用对象,并为字段取描述性名称。",
+  "state.jsonHint": "对象/数组形式。建议优先使用对象,并为字段取描述性名称,便于在问题中引用。",
   "state.jsonInvalid": "JSON 无效:{error}",
   "state.treeHint": "可直接编辑键名、值与类型;点击路径按钮复制,在问题说明中用反引号引用,如 `ticket.messages[0].text`。",
   "state.treeEmpty": "状态为空。先在「纯文本」或「JSON」中填写内容,或转为对象开始搭建。",
@@ -102,6 +106,7 @@ export const zhCN: Dictionary = {
   "questions.addChoice": "Choice — 从选项中选",
   "questions.addScore": "Score — 沿等级打分",
   "questions.addNoul": "Noul — 判断",
+  "questions.addBox": "Box — 图像中定位",
   "questions.empty": "还没有问题。通过「添加问题」开始,或用「AI 生成」从一段描述开始。",
   "question.tabBuilder": "构建器",
   "question.tabJson": "JSON",
@@ -118,7 +123,8 @@ export const zhCN: Dictionary = {
   "question.type.choice": "选择",
   "question.type.score": "评分",
   "question.type.noul": "判断",
-"question.criteria": "候选答案",
+  "question.type.box": "定位",
+  "question.criteria": "候选答案",
 
   // choice editor
   "choice.addOption": "添加选项",
@@ -136,6 +142,24 @@ export const zhCN: Dictionary = {
   "noul.trueLabel": "yes(接近 1)表示…",
   "noul.falseLabel": "no(接近 0)表示…",
   "noul.hint": "0.5 表示无法判断,不是“中等程度”。",
+
+  // box
+  "box.hint": "在图像中定位目标,返回归一化边界框(0–1)。无 criteria;需 Jev 1.14(jev-preview)。",
+  "box.scoreLabel": "边界框",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "项目中没有可用图片,无法预览定位框。",
+
+  // images pane
+  "images.title": "图片",
+  "images.add": "添加图片",
+  "images.hint": "PNG/JPEG。引用 id 以文本形式写在 state、说明或候选描述中,发送时自动组装为 assets。",
+  "images.empty": "还没有图片。添加后可将引用 id 写进 state 或问题中。",
+  "images.copyRef": "复制引用 id",
+  "images.delete": "删除图片",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "未被引用(发送时不会包含)",
+  "images.invalidFormat": "只支持 PNG / JPEG 图片:{name}",
+  "images.readError": "读取图片失败:{name}",
 
   // preview
 
@@ -164,7 +188,10 @@ export const zhCN: Dictionary = {
   "choice.probabilities": "各选项概率",
   "score.scoreLabel": "得分",
   "debug.rawJson": "原始 JSON",
+  "error.http400": "请求被拒绝(400):{message}",
   "error.http401": "API key 无效或缺失(401)。请在设置中检查。",
+  "error.http413": "请求体超过 32 MiB 限制(413)。请压缩图片或拆分请求。",
+  "error.http415": "不支持的编码(415):{message}",
   "error.http422": "请求未通过服务端校验(422):{message}",
   "error.http429": "触发限流(429),已自动退避重试仍失败。请稍后再试。",
   "error.http529": "服务端过载(529),已自动退避重试仍失败。请稍后再试。",
@@ -189,10 +216,15 @@ export const zhCN: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "Jev 服务地址,默认官方接口。需走代理或自建镜像时再改,留空则使用默认值。",
   "settings.model": "模型",
+  "settings.theme": "外观",
+  "settings.themeHint": "自动跟随系统设置;也可强制亮色或暗色。",
+  "settings.theme.auto": "自动",
+  "settings.theme.light": "亮色",
+  "settings.theme.dark": "暗色",
   "settings.confidenceThresholds": "置信度阈值(三区间)",
   "settings.thresholdHigh": "高置信 ≥",
   "settings.thresholdLow": "低置信 <",
-  "settings.thresholdHint": "对应文档的三区间路由:高=自动执行,中=谨慎复核,低=转人工。",
+  "settings.thresholdHint": "三区间路由:高=自动执行,中=谨慎复核,低=转人工。",
 
   // AI wizard
   "ai.title": "AI 生成 Jev 请求",
@@ -218,19 +250,23 @@ export const zhCN: Dictionary = {
 
   // templates
   "template.newProject": "新建项目",
-  "template.newEmpty": "新建项目",
-  "template.triage.name": "组合提问示例(选择/评分/判断)",
-  "template.triage.description": "Choice + Score + Noul 组合(文档 Quick Start 示例)",
-  "template.ecommerce.name": "选择题示例(五问)",
-  "template.ecommerce.description": "投机性问题:一次请求五问(文档 Choice 页示例)",
-  "template.bugScore.name": "评分题示例(三项加权)",
-  "template.bugScore.description": "3×Score + 代码加权(文档 Score 页示例)",
-  "template.refund.name": "判断题示例(三问)",
-  "template.refund.description": "状态+政策+三个 Noul(反引号路径引用示例)",
-  "template.email.name": "组合提问示例二(分类+判断+评分)",
-  "template.email.description": "Choice 意图分类 + Noul + 紧急度 Score",
-  "template.resume.name": "组合提问示例三(判断+评分)",
-  "template.resume.description": "Noul + Score 组合评估候选人",
+  "template.newEmpty": "空白项目",
+  "template.triage.name": "工单分流(选择+评分+判断)",
+  "template.triage.description": "一条客服消息:部门分类、情绪评分、紧急度判断",
+  "template.ecommerce.name": "售后分流(选择题)",
+  "template.ecommerce.description": "一次请求五个选择题;其中两个是预判题,仅在分流命中时才生效",
+  "template.bugScore.name": "缺陷报告评估(评分题)",
+  "template.bugScore.description": "严重度、情绪、报告质量三项评分;加权在代码中完成",
+  "template.refund.name": "退款核验(判断题)",
+  "template.refund.description": "三项独立判断:退款请求、重复扣款、政策是否支持",
+  "template.moderation.name": "聊天室审核(选择+判断)",
+  "template.moderation.description": "为聊天消息分类并检测恶意与剧透;显示、隐藏或模糊由代码决定",
+  "template.guardrails.name": "LLM 安全护栏(判断×4+评分)",
+  "template.guardrails.description": "筛查越狱、有害请求、医疗建议与自伤信号,并评估危害程度",
+  "template.foundDog.name": "照片比对(图像)",
+  "template.foundDog.description": "比对 state 中的照片与问题内点名的寻狗启事是否同一只狗",
+  "template.mugBox.name": "咖啡杯定位(Box)",
+  "template.mugBox.description": "先判断杯子是否可见,再返回边界框;需 jev-preview",
 
   // import/export
   "import.invalid": "导入失败:{error}",
@@ -239,7 +275,7 @@ export const zhCN: Dictionary = {
 
   // toasts
   "toast.copied": "已复制到剪贴板",
-  "toast.schemaCopied": "已复制 Agent 开发 Schema 到剪贴板",
+  "toast.schemaCopied": "已复制 Agent Schema 到剪贴板",
   "toast.templateLoaded": "已载入模板",
   "toast.newProject": "已新建空白项目",
   "toast.aiApplied": "AI 草稿已应用到编辑器",
@@ -248,6 +284,7 @@ export const zhCN: Dictionary = {
   "toast.saved": "已保存当前构建与结果",
   "toast.savedLoaded": "已载入「{name}」",
   "toast.savedDeleted": "已删除「{name}」",
+  "toast.templateDeleted": "已删除模板「{name}」",
 
   // lint messages
   "lint.stateJsonInvalid": "状态的 JSON 无法解析:{error}",
@@ -274,4 +311,12 @@ export const zhCN: Dictionary = {
   "lint.stateEmptyKey": "状态中存在空字段名。",
   "lint.stateDuplicateKey": "状态中字段名“{key}”重复。",
   "lint.cjkState": "检测到中文内容:Jev 以英文训练为主,非英文精度较低,请自测并关注置信度。",
+  "lint.boxHasCriteria": "Box 问题不应带 criteria(发送时会被忽略)。",
+  "lint.boxModelUnsupported": "Box 需要 Jev 1.14(jev-preview 或 jev-1.14.0),当前模型为 {model}。",
+  "lint.boxNoImage": "Box 问题需要请求中至少有一张图片。",
+  "lint.imagesModelUnsupported": "当前模型 {model} 可能不支持图片(需 jev-1.13+)。",
+  "lint.imageInvalid": "图片 {ref} 不符合接口限制:{reason}。",
+  "lint.imageUnreferenced": "图片 {ref} 未在任何文本中引用,发送时不会包含。",
+  "lint.bodyTooLarge": "请求体约 {mb} MiB,超过 32 MiB 上限。",
+  "lint.imagesNearLimit": "图片总体积接近 32 MiB 上限,服务端处理后可能超限。",
 };

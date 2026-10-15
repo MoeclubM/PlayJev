@@ -22,11 +22,11 @@ System One models are trained for calibrated decisions: their probabilities are 
 
 System One models do not write replies, produce code, or generate explanations of their reasoning. You define the possible answers through [primitives](/primitives):
 
-| Primitive                    | Question                              | Example answer space                          | Example output      |
-| ---------------------------- | ------------------------------------- | --------------------------------------------- | ------------------- |
-| [Choice](/primitives/choice) | Which team should handle this ticket? | `billing`, `technical`, or `account`          | `choice: "billing"` |
-| [Score](/primitives/score)   | How frustrated is this customer?      | 0 = calm, 1 = frustrated, 2 = very frustrated | `score: 1.4`        |
-| [Noul](/primitives/noul)     | Does this message request a refund?   | True or false                                 | `noul: 0.95`        |
+| Primitive | Question | Example answer space | Example output |
+| - | - | - | - |
+| [Choice](/primitives/choice) | Which team should handle this ticket? | `billing`, `technical`, or `account` | `choice: "billing"` |
+| [Score](/primitives/score) | How frustrated is this customer? | 0 = calm, 1 = frustrated, 2 = very frustrated | `score: 1.4` |
+| [Noul](/primitives/noul) | Does this message request a refund? | True or false | `noul: 0.95` |
 
 These are illustrative configurations and values. The primitive pages describe the available configuration options and full response fields.
 
@@ -46,10 +46,13 @@ For a refund request, your application can:
 
 Once you have seen the primitives in action, you can combine them into a larger system. Because System One models return typed, constrained outputs rather than free-form text, your code can inspect and combine its answers into predictable workflows. See [How to build with TypeSafe](/concepts/how-to-build-with-system-one) for the full workflow.
 
-Answers from System One models also include [confidence](/confidence), so you can decide when to act and when to escalate to a person or a reasoning model.
+Answers to some question types also include [confidence](/confidence) (each type's page says which), so you can decide when to act and when to escalate to a person or a reasoning model.
 
 ## Call a System One model
 
 Call a System One model through one of our [client SDKs](/sdk) or `POST /v1/systemone` in the [HTTP API](/api). The `model` field selects which model handles the request. The examples in these docs use `jev-latest`, which is also the SDK default. See [Models](/models) for the available models, their prices, and their aliases.
 
 Start with [State](/concepts/state) to prepare the input and [Primitives (Questions)](/primitives) to explore the types of questions you can ask.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

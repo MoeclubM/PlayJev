@@ -24,11 +24,15 @@ export const fr: Dictionary = {
   "oobe.skipLater": "Ignorer — configurer plus tard dans les paramètres",
 
   "common.rename": "Renommer",
-  "settings.modelHint": "Envoyé avec chaque requête ; voir la page des modèles pour tous les modèles disponibles.",
+  "common.clear": "Effacer",
+  "settings.modelHint": "Envoyé avec chaque requête ; tout nom de modèle Jev est accepté.",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "Génération IA",
   "topbar.copyRequest": "Copier la requête",
+  "topbar.copyJson": "Copier le corps JSON",
+  "topbar.copyCurl": "Copier la commande cURL",
+  "topbar.copyPython": "Copier l'extrait Python",
   "topbar.settings": "Paramètres",
   "topbar.model": "Modèle",
 
@@ -74,7 +78,7 @@ export const fr: Dictionary = {
   "state.textPlaceholder": "Saisissez le texte à évaluer…",
   "state.textHint": "La forme de state la plus simple : un passage de texte à évaluer.",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "Forme objet/tableau. La documentation recommande des objets avec des noms de champs descriptifs.",
+  "state.jsonHint": "Forme objet/tableau. Préférez des objets aux noms de champs descriptifs pour pouvoir les référencer dans les questions.",
   "state.jsonInvalid": "JSON invalide : {error}",
   "state.treeHint": "Modifiez les clés, valeurs et types en ligne ; copiez le chemin d'un nœud et référencez-le dans les instructions avec des backticks, p. ex. `ticket.messages[0].text`.",
   "state.treeEmpty": "Le state est vide. Renseignez l'onglet Texte ou JSON, ou convertissez en objet pour commencer.",
@@ -104,6 +108,7 @@ export const fr: Dictionary = {
   "questions.addChoice": "Choice — choisir une option",
   "questions.addScore": "Score — évaluer sur des niveaux",
   "questions.addNoul": "Noul — probabilité oui/non",
+  "questions.addBox": "Box — localiser dans une image",
   "questions.empty": "Aucune question pour l'instant. Commencez par “Ajouter une question”, ou utilisez “Génération IA” à partir d'une description.",
   "question.tabBuilder": "Builder",
   "question.tabJson": "JSON",
@@ -120,7 +125,8 @@ export const fr: Dictionary = {
     "question.type.choice": "choice",
   "question.type.score": "score",
   "question.type.noul": "noul",
-"question.criteria": "Critères (espace de réponse)",
+  "question.type.box": "box",
+  "question.criteria": "Critères (espace de réponse)",
 
   // choice editor
   "choice.addOption": "Ajouter une option",
@@ -138,6 +144,24 @@ export const fr: Dictionary = {
   "noul.trueLabel": "oui (proche de 1) signifie…",
   "noul.falseLabel": "non (proche de 0) signifie…",
   "noul.hint": "0,5 signifie que le modèle ne peut pas trancher, pas “moyen”.",
+
+  // box
+  "box.hint": "Localise la cible dans une image ; renvoie un cadre normalisé (0–1). Sans criteria ; nécessite Jev 1.14 (jev-preview).",
+  "box.scoreLabel": "Cadre de délimitation",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "Aucune image dans le projet pour prévisualiser le cadre.",
+
+  // images pane
+  "images.title": "Images",
+  "images.add": "Ajouter une image",
+  "images.hint": "PNG/JPEG. Écrivez l'identifiant de référence dans le state, les instructions ou les critères ; les assets sont assemblés à l'envoi.",
+  "images.empty": "Aucune image pour l'instant. Après l'ajout, écrivez l'identifiant de référence dans le state ou les questions.",
+  "images.copyRef": "Copier l'identifiant de référence",
+  "images.delete": "Supprimer l'image",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "Non référencée (exclue à l'envoi)",
+  "images.invalidFormat": "Seuls PNG / JPEG sont pris en charge : {name}",
+  "images.readError": "Échec de lecture de l'image : {name}",
 
   // preview
 
@@ -166,7 +190,10 @@ export const fr: Dictionary = {
   "choice.probabilities": "Probabilités des options",
   "score.scoreLabel": "Score",
   "debug.rawJson": "JSON brut",
+  "error.http400": "Requête rejetée (400) : {message}",
   "error.http401": "Clé API invalide ou manquante (401). Vérifiez-la dans les paramètres.",
+  "error.http413": "Corps de requête supérieur à la limite de 32 Mio (413). Compressez les images ou fractionnez la requête.",
+  "error.http415": "Encodage non pris en charge (415) : {message}",
   "error.http422": "La requête a échoué à la validation côté serveur (422) : {message}",
   "error.http429": "Limite de débit atteinte (429) ; les nouvelles tentatives automatiques n'ont pas abouti. Réessayez plus tard.",
   "error.http529": "Serveur surchargé (529) ; les nouvelles tentatives automatiques n'ont pas abouti. Réessayez plus tard.",
@@ -191,10 +218,15 @@ export const fr: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "URL du service Jev, par défaut le point d'accès officiel. Modifiez-la uniquement pour un proxy ou un miroir auto-hébergé ; vide signifie défaut.",
   "settings.model": "Modèle",
+  "settings.theme": "Apparence",
+  "settings.themeHint": "Automatique suit le système ; clair ou sombre peut être forcé.",
+  "settings.theme.auto": "Automatique",
+  "settings.theme.light": "Clair",
+  "settings.theme.dark": "Sombre",
   "settings.confidenceThresholds": "Seuils de confiance (trois plages)",
   "settings.thresholdHigh": "Élevé ≥",
   "settings.thresholdLow": "Faible <",
-  "settings.thresholdHint": "Correspond au routage à trois plages de la documentation : élevé = agir, moyen = vérifier, faible = humain.",
+  "settings.thresholdHint": "Routage à trois plages : élevé = agir, moyen = vérifier, faible = humain.",
 
   // AI wizard
   "ai.title": "Générer une requête Jev par IA",
@@ -221,18 +253,22 @@ export const fr: Dictionary = {
   // templates
   "template.newProject": "Nouveau projet",
   "template.newEmpty": "Projet vierge",
-  "template.triage.name": "Exemple mixte (choice + score + noul)",
-  "template.triage.description": "Combo Choice + Score + Noul (exemple de démarrage rapide)",
-  "template.ecommerce.name": "Exemple Choice (5 questions)",
-  "template.ecommerce.description": "Questions spéculatives en un seul appel (exemple de la page Choice)",
-  "template.bugScore.name": "Exemple Score (3 pondérés)",
-  "template.bugScore.description": "3×Score combinés avec des pondérations dans le code (exemple de la page Score)",
-  "template.refund.name": "Exemple oui/non (3 questions)",
-  "template.refund.description": "State + politique + trois Nouls (références de chemin avec backticks)",
-  "template.email.name": "Exemple mixte 2 (classification + noul + score)",
-  "template.email.description": "Intention Choice + Noul + Score d'urgence",
-  "template.resume.name": "Exemple mixte 3 (noul + score)",
-  "template.resume.description": "Combo Noul + Score pour la présélection de candidats",
+  "template.triage.name": "Tri de tickets (choice + score + noul)",
+  "template.triage.description": "Un message support : équipe, score de frustration, urgence",
+  "template.ecommerce.name": "Routage après-vente (choice)",
+  "template.ecommerce.description": "Cinq questions choice en une requête, dont deux posées d'avance pour le cas où le routage les concerne",
+  "template.bugScore.name": "Évaluation de bug (score)",
+  "template.bugScore.description": "Gravité, frustration et qualité du rapport ; la pondération reste dans le code",
+  "template.refund.name": "Vérifications de remboursement (noul)",
+  "template.refund.description": "Trois vérifications oui/non indépendantes : demande, double débit, politique",
+  "template.moderation.name": "Modération du chat (choice + noul)",
+  "template.moderation.description": "Catégoriser un message, signaler toxicité et spoilers ; afficher, masquer ou flouter se décide dans le code",
+  "template.guardrails.name": "Garde-fous LLM (noul x4 + score)",
+  "template.guardrails.description": "Filtrer jailbreaks, demandes nuisibles, conseils médicaux et auto-mutilation ; évaluer la gravité",
+  "template.foundDog.name": "Comparaison de photos (images)",
+  "template.foundDog.description": "Comparer la photo du state à l'affiche citée dans une question",
+  "template.mugBox.name": "Localisation de tasse (Box)",
+  "template.mugBox.description": "Vérifier la visibilité puis renvoyer un cadre ; nécessite jev-preview",
 
   // import/export
   "import.invalid": "Échec de l'import : {error}",
@@ -241,7 +277,7 @@ export const fr: Dictionary = {
 
   // toasts
   "toast.copied": "Copié dans le presse-papiers",
-  "toast.schemaCopied": "Schema de développement Agent copié dans le presse-papiers",
+  "toast.schemaCopied": "Schéma Agent copié dans le presse-papiers",
   "toast.templateLoaded": "Modèle chargé",
   "toast.newProject": "Nouveau projet vierge créé",
   "toast.aiApplied": "Brouillon IA appliqué à l'éditeur",
@@ -250,6 +286,7 @@ export const fr: Dictionary = {
   "toast.saved": "Version actuelle et résultat enregistrés",
   "toast.savedLoaded": "« {name} » chargé",
   "toast.savedDeleted": "« {name} » supprimé",
+  "toast.templateDeleted": "Modèle « {name} » supprimé",
 
   // lint messages
   "lint.stateJsonInvalid": "Le JSON du state ne peut pas être analysé : {error}",
@@ -276,4 +313,12 @@ export const fr: Dictionary = {
   "lint.stateEmptyKey": "Un champ du state a un nom vide.",
   "lint.stateDuplicateKey": "Nom de champ en double “{key}” dans le state.",
   "lint.cjkState": "Contenu CJK détecté : Jev est principalement entraîné sur l'anglais ; la précision non anglaise est plus faible — testez sur vos propres données et surveillez la confiance.",
+  "lint.boxHasCriteria": "Une question Box ne prend pas de criteria (ignoré à l'envoi).",
+  "lint.boxModelUnsupported": "Box nécessite Jev 1.14 (jev-preview ou jev-1.14.0) ; le modèle actuel est {model}.",
+  "lint.boxNoImage": "Une question Box nécessite au moins une image dans la requête.",
+  "lint.imagesModelUnsupported": "Le modèle {model} ne prend peut-être pas en charge les images (jev-1.13+ requis).",
+  "lint.imageInvalid": "L'image {ref} viole les limites de l'API : {reason}.",
+  "lint.imageUnreferenced": "L'image {ref} n'est référencée nulle part et sera exclue à l'envoi.",
+  "lint.bodyTooLarge": "Corps de requête d'environ {mb} Mio, au-delà de la limite de 32 Mio.",
+  "lint.imagesNearLimit": "Les images approchent de la limite de 32 Mio et peuvent la dépasser après traitement serveur.",
 };

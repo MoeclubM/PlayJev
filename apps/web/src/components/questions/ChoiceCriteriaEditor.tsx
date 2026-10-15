@@ -47,13 +47,13 @@ export function ChoiceCriteriaEditor({ question }: { question: ChoiceQuestion })
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500 disabled:opacity-40"
+          className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400 disabled:opacity-40"
           disabled={options.length >= CHOICE_MAX_OPTIONS}
           onClick={() => actions.addChoiceOption(question.id)}
         >
           <Plus size={13} /> {t("choice.addOption")}
         </button>
-        <span className="text-xs text-zinc-400">{t("choice.hint")}</span>
+        <span className="text-xs text-zinc-400 dark:text-zinc-500">{t("choice.hint")}</span>
       </div>
     </div>
   );

@@ -51,9 +51,41 @@ The top-level shape of every request. Each entry in the `questions` map is a typ
 }
 ```
 
+## Request rules
+
+These rules apply to every request:
+
+| Rule | Limit |
+| - | - |
+| Body size | At most 32 MiB. Headers don't count. |
+| Encoding | UTF-8 JSON without a byte order mark (BOM). |
+| Nesting | At most 64 nested levels of objects and arrays in each of `state`, `instructions`, and `criteria`. Flatten deeper content. |
+| Numbers | Finite numbers only. `NaN`, `Infinity`, and numbers too large to represent, such as `1e400`, are rejected. Send identifiers and exact large quantities as strings. |
+
+A body over 32 MiB returns `413`; the other rules return `400`.
+
+### Compression
+
+You can compress the body with `Content-Encoding: gzip` (or `x-gzip`) or `zstd`. The SDKs compress request bodies of 1 KiB or more with zstd when the runtime supports it. Use one compression layer, and keep zstd's window at most 8 MiB. The 32 MiB limit applies to both the compressed and the decompressed body. An unsupported `Content-Encoding` or more than one layer returns `415`; a malformed compressed body returns `400`.
+
 ## Question types
 
-A `Question` is one of three types, set by its `type` field. All three share `type` and `instructions`; each adds its own `criteria`.
+A `Question`'s type is set by its `type` field. Every question has `type` and `instructions`, and most types also take `criteria`; each type's page says what it accepts.
+
+The `instructions` property can be a string, an object, or an array. You can break up a long question that has extra context, or data it needs to reference, into a structured object. Put the question in one field and the data in the others, and refer to the data fields by name in backticks, the same way you point a question at a nested `state` value:
+
+```json theme={null}
+"instructions": {
+  "potential_duplicate": {
+    "name": "John Smith",
+    "location": "Oakland, California",
+    "last_employer": "Google"
+  },
+  "question": "Is the resume for the same person as `potential_duplicate`?"
+}
+```
+
+See [Use structure in the questions](/concepts/how-to-build-with-system-one#use-structure-in-the-questions) to learn more.
 
 ### Noul
 
@@ -62,18 +94,18 @@ A yes/no question. Returns the probability the answer is yes.
 <ParamField body="type" type="&#x22;noul&#x22;" required />
 
 <ParamField body="instructions" type="string | object | array" required>
-  The yes/no question to evaluate.
+  The yes/no question to evaluate. An object can hold the question in one field and data it refers to in others; see [Use structure in the questions](/concepts/how-to-build-with-system-one#use-structure-in-the-questions).
 </ParamField>
 
 <ParamField body="criteria" type="object">
   Optional descriptions of what a yes and a no mean.
 
   <Expandable title="properties">
-    <ParamField body="true" type="string">
+    <ParamField body="true" type="string | object | array">
       What a yes (value near 1) means.
     </ParamField>
 
-    <ParamField body="false" type="string">
+    <ParamField body="false" type="string | object | array">
       What a no (value near 0) means.
     </ParamField>
   </Expandable>
@@ -103,14 +135,14 @@ Picks one option from a set you define. Returns the chosen option and the full p
 <ParamField body="type" type="&#x22;choice&#x22;" required />
 
 <ParamField body="instructions" type="string | object | array" required>
-  What the model should decide.
+  What the model should decide. An object can hold the question in one field and data it refers to in others; see [Structured instructions and criteria](/primitives/choice#structured-instructions-and-criteria).
 </ParamField>
 
-<ParamField body="criteria" type="map<string, string | null>" required>
-  A map of option to rubric description; use null when an option needs no extra detail.
+<ParamField body="criteria" type="map<string, string | object | array | null>" required>
+  A map of option to rubric description; use null when an option needs no extra detail. You can have a maximum of 255 options per Choice.
 
   <Expandable title="map entries">
-    <ParamField body="‹option›" type="string | null">
+    <ParamField body="‹option›" type="string | object | array | null">
       A key you choose. A description of this option.
     </ParamField>
   </Expandable>
@@ -141,11 +173,11 @@ Rates the state along a rubric you define. Returns a probability-weighted value 
 <ParamField body="type" type="&#x22;score&#x22;" required />
 
 <ParamField body="instructions" type="string | object | array" required>
-  What the model should rate.
+  What the model should rate. An object can hold the question in one field and data it refers to in others; see [Use structure in the questions](/concepts/how-to-build-with-system-one#use-structure-in-the-questions).
 </ParamField>
 
-<ParamField body="criteria" type="array" required>
-  An ordered array of level descriptions. You must include at least two levels.
+<ParamField body="criteria" type="array<string | object | array>" required>
+  An ordered array of level descriptions. A Score should have at least two levels; the API accepts up to 10.
 </ParamField>
 
 ```json Example request focus={5-9} theme={null}
@@ -192,20 +224,20 @@ One answer per question, returned under the same ids you provided.
 
 ```json Example response theme={null}
 {
-  "model": "jev-latest",
+  "model": "jev-1.13.0",
   "answers": {
     "is_urgent": {
       "type": "noul",
-      "noul": 0.92
+      "noul": 0.95
     }
   },
-  "usage": { "input_tokens": 312, "output_tokens": 48 }
+  "usage": { "input_tokens": 296, "output_tokens": 20 }
 }
 ```
 
 ## Answer types
 
-Every answer carries a `type` matching its question. Choice and Score answers also carry a `confidence` between 0 to 1, derived from the answer's probability distribution. See [Confidence](/confidence).
+Every answer carries a `type` matching its question. Some answer types also carry a `confidence` between 0 and 1; each type's page lists the fields its answers include. See [Confidence](/confidence).
 
 ### Noul answer
 
@@ -217,14 +249,14 @@ Every answer carries a `type` matching its question. Choice and Score answers al
 
 ```json Example response focus={4-7} theme={null}
 {
-  "model": "jev-latest",
+  "model": "jev-1.13.0",
   "answers": {
     "is_urgent": {
       "type": "noul",
-      "noul": 0.92
+      "noul": 0.95
     }
   },
-  "usage": { "input_tokens": 312, "output_tokens": 48 }
+  "usage": { "input_tokens": 307, "output_tokens": 20 }
 }
 ```
 
@@ -252,16 +284,16 @@ Every answer carries a `type` matching its question. Choice and Score answers al
 
 ```json Example response focus={4-9} theme={null}
 {
-  "model": "jev-latest",
+  "model": "jev-1.13.0",
   "answers": {
     "department": {
       "type": "choice",
-      "choice": "technical",
-      "probabilities": { "billing": 0.08, "technical": 0.85, "sales": 0.07 },
-      "confidence": 0.82
+      "choice": "billing",
+      "probabilities": { "billing": 0.88, "technical": 0.12, "sales": 0.0 },
+      "confidence": 0.81
     }
   },
-  "usage": { "input_tokens": 312, "output_tokens": 48 }
+  "usage": { "input_tokens": 318, "output_tokens": 34 }
 }
 ```
 
@@ -293,17 +325,17 @@ Every answer carries a `type` matching its question. Choice and Score answers al
 
 ```json Example response focus={4-10} theme={null}
 {
-  "model": "jev-latest",
+  "model": "jev-1.13.0",
   "answers": {
     "frustration": {
       "type": "score",
-      "score": 1.6,
+      "score": 1.05,
       "legend": { "0": "Calm", "1": "Frustrated", "2": "Very angry" },
-      "probabilities": { "0": 0.05, "1": 0.3, "2": 0.65 },
-      "confidence": 0.78
+      "probabilities": { "0": 0.0, "1": 0.95, "2": 0.05 },
+      "confidence": 0.92
     }
   },
-  "usage": { "input_tokens": 312, "output_tokens": 48 }
+  "usage": { "input_tokens": 304, "output_tokens": 18 }
 }
 ```
 
@@ -311,13 +343,19 @@ Every answer carries a `type` matching its question. Choice and Score answers al
 
 Errors use standard HTTP status codes with a JSON body describing what went wrong.
 
-| Status                     | Meaning                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `401 Unauthorized`         | Missing or invalid API key. Check the `Authorization` header.                                                                            |
-| `422 Unprocessable Entity` | The request body failed validation — for example a missing required field or a malformed question. The body details the offending field. |
-| `429 Too Many Requests`    | You have exceeded your rate limit. Back off and retry after a short delay.                                                               |
-| `529 Overloaded`           | TypeSafe is temporarily overloaded. Retry after a short delay.                                                                           |
+| Status | Meaning |
+| - | - |
+| `400 Bad Request` | The body breaks a [request rule](#request-rules), such as invalid UTF-8, too much nesting, a number that isn't finite, or a malformed compressed body. With `max_tokens_exceeded`, the request is longer than the model's [context length](/models). |
+| `401 Unauthorized` | Missing or invalid API key. Check the `Authorization` header. |
+| `413 Payload Too Large` | The body is over 32 MiB. See [Request rules](#request-rules). |
+| `415 Unsupported Media Type` | The body uses an unsupported `Content-Encoding` or more than one compression layer. See [Compression](#compression). |
+| `422 Unprocessable Entity` | The request body failed validation, for example a missing required field or a malformed question. The body details the offending field. |
+| `429 Too Many Requests` | You have exceeded your rate limit. Back off and retry after a short delay. |
+| `529 Overloaded` | TypeSafe is temporarily overloaded. Retry after a short delay. |
 
 ### Handling rate limits
 
 When you receive a `429 Too Many Requests` or `529 Overloaded` response, retry the request with exponential backoff instead of retrying immediately. Our client SDKs handle this automatically, so no extra handling is needed if you use one of our SDKs with its default retry policy.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

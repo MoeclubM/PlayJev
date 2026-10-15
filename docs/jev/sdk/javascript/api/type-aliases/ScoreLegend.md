@@ -5,7 +5,7 @@
 # Type Alias: ScoreLegend<T>
 
 ```ts theme={null}
-type ScoreLegend<T> = { readonly [score in ScoreOf<T>]: T[score] };
+type ScoreLegend<T> = { readonly [score in ScoreOf<T>]: SentContent<T[score]> };
 ```
 
 Rubric descriptions keyed by score.
@@ -15,3 +15,6 @@ Rubric descriptions keyed by score.
 ### T
 
 `T` *extends* [`ScoreCriteria`](/sdk/javascript/api/type-aliases/ScoreCriteria)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

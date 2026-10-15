@@ -10,7 +10,7 @@
 
 Each request evaluates one state against one or more questions. All questions see the same state and are evaluated independently. You can mix [Choice](/primitives/choice), [Score](/primitives/score), and [Noul](/primitives/noul) questions in one request.
 
-## State can be as simple as a string
+## State can be a simple string or a structured JSON value
 
 The simplest state is a plain string:
 
@@ -20,16 +20,16 @@ state = "My card was charged twice."
 
 State can also be a JSON object or array containing related context, examples, and other information that helps the model answer the associated questions. Think of state as the material you would present to a panel of experts before asking them to make a judgment. In Python, pass the corresponding string, dictionary, or list directly to `client.system_one(state=...)`.
 
-| Format | Useful for                                          | Example                                                                 |
-| ------ | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| String | A message, article, or passage                      | `"My card was charged twice."`                                          |
-| Object | Named fields, related records, or application state | `{"message": "My card was charged twice.", "order_id": "A-104"}`        |
-| Array  | A sequence of messages or records                   | `["Hi", "My customer number is TS1337.", "My card was charged twice."]` |
+| Format | Useful for | Example |
+| - | - | - |
+| String | A message, article, or passage | `"My card was charged twice."` |
+| Object | Named fields, related records, or application state | `{"message": "My card was charged twice.", "order_id": "A-104"}` |
+| Array | A sequence of messages or records | `["Hi", "My customer number is TS1337.", "My card was charged twice."]` |
 
 Use an object for most requests so each part of the state has a descriptive name and its relationships remain clear. A string is suitable when the use case is simple and requires only one piece of text.
 
 <Note>
-  Jev accepts text only. State must be a string, JSON object, or array of text values. Images, audio, and video are not supported (yet). Jev's primary training language is English; other languages, including CJK scripts, are accepted but currently have lower accuracy — see [Models](/models#language-support).
+  State is a string, JSON object, or array. Audio and video are not supported (yet). Jev's primary training language is English; other languages, including CJK scripts, are accepted but currently have lower accuracy — see [Models](/models#language-support).
 </Note>
 
 ```json title="A support conversation as state" theme={null}
@@ -61,3 +61,6 @@ The state contains the content and supporting facts. [Questions](/primitives) de
 See [Primitives (Questions)](/primitives) for guidance on instructions, criteria, question types, and asking several questions about one state.
 
 See the [API reference](/api) for the request schema and [client SDKs](/sdk) for installation, typed inputs, and response handling.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

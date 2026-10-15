@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { JevRequest, JevResponse } from "../types/api";
+import { IMAGES_HEADER, requestNeedsImagesHeader } from "./assets";
 
 /**
  * Client for POST /v1/systemone (docs/jev/api.md).
@@ -50,6 +51,11 @@ const answerSchema = z.union([
     confidence: z.number(),
   }),
   z.object({ type: z.literal("noul"), noul: z.number() }),
+  z.object({
+    type: z.literal("box"),
+    box: z.object({ top: z.number(), bottom: z.number(), left: z.number(), right: z.number() }),
+    confidence: z.number(),
+  }),
 ]);
 
 const responseSchema = z.object({
@@ -84,6 +90,10 @@ export async function evaluate(
   const maxRetries = opts?.maxRetries ?? 2;
 
   let attempt = 0;
+  // Images and Box questions are off by default upstream — the header turns
+  // them on. Sent only when the request actually needs it; the proxies forward
+  // it through (docs/jev/images.md#turning-on-images).
+  const needsImages = requestNeedsImagesHeader(request);
   for (;;) {
     const res = await doFetch(cfg.endpoint, {
       method: "POST",
@@ -91,6 +101,7 @@ export async function evaluate(
         "Content-Type": "application/json",
         ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
         ...(cfg.baseUrl ? { "x-jev-target": cfg.baseUrl } : {}),
+        ...(needsImages ? { [IMAGES_HEADER]: "true" } : {}),
       },
       body: JSON.stringify(request),
       signal: opts?.signal,
@@ -123,7 +134,10 @@ export async function evaluate(
 
 /** Error titles shown in the UI are resolved from keys — see error.http* in locales. */
 export function errorKeyForStatus(status: number): string {
+  if (status === 400) return "error.http400";
   if (status === 401) return "error.http401";
+  if (status === 413) return "error.http413";
+  if (status === 415) return "error.http415";
   if (status === 422) return "error.http422";
   if (status === 429) return "error.http429";
   if (status === 529) return "error.http529";

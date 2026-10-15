@@ -17,6 +17,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChoiceAnswerCard } from "./ChoiceAnswerCard";
 import { NoulAnswerCard } from "./NoulAnswerCard";
 import { ScoreAnswerCard } from "./ScoreAnswerCard";
+import { BoxAnswerCard } from "./BoxAnswerCard";
 import { cn } from "@/lib/utils";
 
 type SendPhase = { status: "idle" } | { status: "loading" } | { status: "error"; message: string };
@@ -69,8 +70,8 @@ export function ResponsePane({ className }: { className?: string }) {
 
   return (
     <section className={cn("flex flex-col overflow-hidden", className)}>
-      <header className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2">
-        <h2 className="text-sm font-semibold text-zinc-800">{t("result.title")}</h2>
+      <header className="flex flex-wrap items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 px-3 py-2">
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t("result.title")}</h2>
         <Tabs value={tab} onValueChange={(v) => setTab(v as ResultTab)}>
           <TabsList>
             <TabsTrigger value="cards">{t("result.tabCards")}</TabsTrigger>
@@ -78,7 +79,7 @@ export function ResponsePane({ className }: { className?: string }) {
           </TabsList>
         </Tabs>
         {lastRun && (
-          <span className="hidden text-xs text-zinc-400 xl:inline">
+          <span className="hidden text-xs text-zinc-400 dark:text-zinc-500 xl:inline">
             {t("response.elapsed", { ms: lastRun.elapsedMs })} ·{" "}
             {t("response.usage", {
               input: lastRun.response.usage?.input_tokens ?? "—",
@@ -95,32 +96,32 @@ export function ResponsePane({ className }: { className?: string }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {phase.status === "error" && (
-          <div className="mx-auto mt-6 max-w-xl rounded-lg border border-red-200 bg-red-50 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-red-700">
+          <div className="mx-auto mt-6 max-w-xl rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-400">
               <X size={15} /> {t("response.errorTitle")}
             </div>
-            <p className="mt-1 text-sm text-red-600">{phase.message}</p>
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{phase.message}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={sendRequest}>
               {t("common.retry")}
             </Button>
           </div>
         )}
         {phase.status === "loading" && (
-          <div className="flex h-full items-center justify-center text-sm text-zinc-400">{t("response.sending")}</div>
+          <div className="flex h-full items-center justify-center text-sm text-zinc-400 dark:text-zinc-500">{t("response.sending")}</div>
         )}
         {phase.status === "idle" && !lastRun && (
           <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center">
-            <p className="text-sm text-zinc-400">{t("response.empty")}</p>
+            <p className="text-sm text-zinc-400 dark:text-zinc-500">{t("response.empty")}</p>
           </div>
         )}
         {phase.status === "idle" && lastRun && tab === "json" && (
-          <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-zinc-700">
+          <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
             {JSON.stringify(lastRun.response, null, 2)}
           </pre>
         )}
         {phase.status === "idle" && lastRun && tab === "cards" && (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <Badge tone="zinc">
                 {t("response.model")}: {lastRun.response.model}
               </Badge>
@@ -137,6 +138,7 @@ export function ResponsePane({ className }: { className?: string }) {
                 if (!answer) return null;
                 if (answer.type === "choice") return <ChoiceAnswerCard key={id} id={id} answer={answer} />;
                 if (answer.type === "score") return <ScoreAnswerCard key={id} id={id} answer={answer} />;
+                if (answer.type === "box") return <BoxAnswerCard key={id} id={id} answer={answer} />;
                 return <NoulAnswerCard key={id} id={id} answer={answer} />;
               })}
             </div>

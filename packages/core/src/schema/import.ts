@@ -16,12 +16,21 @@ export type ImportResult = { ok: true; project: JevProject } | { ok: false; erro
 type RawQuestion =
   | { type: "choice"; instructions: EntryValue; criteria: Record<string, EntryValue> }
   | { type: "score"; instructions: EntryValue; criteria: EntryValue[] }
-  | { type: "noul"; instructions: EntryValue; criteria?: { true?: EntryValue; false?: EntryValue } };
+  | { type: "noul"; instructions: EntryValue; criteria?: { true?: EntryValue; false?: EntryValue } }
+  | { type: "box"; instructions: EntryValue };
+
+interface RawAsset {
+  type?: "image";
+  format?: string;
+  data_base64?: string;
+  part?: string;
+}
 
 interface RawRequest {
   state: string | EntryValue;
   model?: string;
   questions: Record<string, RawQuestion>;
+  assets?: Record<string, RawAsset>;
 }
 
 export function importProject(data: unknown, fallbackName = "imported"): ImportResult {
@@ -54,6 +63,8 @@ export function importProject(data: unknown, fallbackName = "imported"): ImportR
           instructions: q.instructions,
           criteria: { kind: "score", levels: q.criteria },
         });
+      } else if (q.type === "box") {
+        questions.push({ id, type: "box", instructions: q.instructions, criteria: { kind: "box" } });
       } else {
         questions.push({
           id,
@@ -64,6 +75,9 @@ export function importProject(data: unknown, fallbackName = "imported"): ImportR
       }
     }
     const rawName = (data as { name?: unknown } | null)?.name;
+    // Base64 assets travel with the raw body; multipart `part` assets can't be
+    // embedded, so they are dropped (references to them will flag in lint).
+    const images = importAssets(raw.assets);
     return {
       ok: true,
       project: {
@@ -72,6 +86,7 @@ export function importProject(data: unknown, fallbackName = "imported"): ImportR
         model: raw.model || DEFAULT_MODEL,
         state: raw.state,
         questions,
+        ...(images ? { images } : {}),
       },
     };
   }
@@ -79,9 +94,17 @@ export function importProject(data: unknown, fallbackName = "imported"): ImportR
   return { ok: false, error: formatZodError(asProject.error, asRaw.error) };
 }
 
+const rawAssetSchema = z.object({
+  type: z.literal("image").optional(),
+  format: z.string().optional(),
+  data_base64: z.string().optional(),
+  part: z.string().optional(),
+});
+
 const rawRequestSchema = z.object({
   state: z.union([z.string(), entryValueSchema]),
   model: z.string().optional(),
+  assets: z.record(z.string(), rawAssetSchema).optional(),
   questions: z.record(
     z.string(),
     z.union([
@@ -102,9 +125,27 @@ const rawRequestSchema = z.object({
           .object({ true: entryValueSchema.optional(), false: entryValueSchema.optional() })
           .optional(),
       }),
+      z.object({
+        type: z.literal("box"),
+        instructions: entryValueSchema,
+      }),
     ])
   ),
 });
+
+function importAssets(
+  assets: Record<string, RawAsset> | undefined
+): JevProject["images"] | undefined {
+  if (!assets) return undefined;
+  const images: NonNullable<JevProject["images"]> = {};
+  for (const [ref, asset] of Object.entries(assets)) {
+    if (!asset.data_base64 || asset.data_base64.trim() === "") continue;
+    const format = asset.format?.toLowerCase();
+    if (format !== "png" && format !== "jpg" && format !== "jpeg") continue;
+    images[ref] = { name: ref, format, dataBase64: asset.data_base64, width: 0, height: 0 };
+  }
+  return Object.keys(images).length > 0 ? images : undefined;
+}
 
 function formatZodError(projectErr: z.ZodError | undefined, rawErr: z.ZodError | undefined): string {
   const first = rawErr?.errors[0] ?? projectErr?.errors[0];

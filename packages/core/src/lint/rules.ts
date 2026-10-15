@@ -1,6 +1,15 @@
-import type { ChoiceQuestion, JevProject, ScoreQuestion } from "../types/project";
+import type { BoxQuestion, ChoiceQuestion, JevProject, ScoreQuestion } from "../types/project";
 import { collectPaths } from "../statetree/parse";
 import { textOfState, estimateRequestTokens, BUDGET_STATE_PLUS_LONGEST, BUDGET_TOTAL } from "../tokens/estimate";
+import {
+  findUsedRefs,
+  imageFileBytes,
+  modelSupportsBox,
+  modelSupportsImages,
+  validateImage,
+  ASSETS_BODY_LIMIT_BYTES,
+} from "../jev/assets";
+import { serializeRequest } from "../schema/serialize";
 
 export type IssueLevel = "error" | "warning" | "info";
 
@@ -81,8 +90,10 @@ export function lintProject(project: JevProject, ctx?: LintContext): Issue[] {
     const instructionsText = typeof q.instructions === "string" ? q.instructions.trim() : "";
     if (q.instructions == null || (typeof q.instructions === "string" && instructionsText === "")) {
       push({ level: "error", code: "instructions_empty", messageKey: "lint.instructionsEmpty", ...ctxQ });
-    } else if (typeof q.instructions === "string" && instructionsText.length < 10) {
+    } else if (typeof q.instructions === "string" && effectiveLength(instructionsText) < 10) {
       // docs/jev/primitives.md Tip: the id is not sent to the model; write the full question.
+      // CJK carries more meaning per character, so short Chinese/Japanese questions are
+      // complete questions ("客户有多沮丧?") and must not trip an English length gate.
       push({ level: "warning", code: "instructions_short", messageKey: "lint.instructionsShort", ...ctxQ });
     }
 
@@ -90,8 +101,13 @@ export function lintProject(project: JevProject, ctx?: LintContext): Issue[] {
       lintChoice(q as ChoiceQuestion, push);
     } else if (q.type === "score") {
       lintScore(q as ScoreQuestion, push);
+    } else if (q.type === "box") {
+      lintBox(q as BoxQuestion, project.model, push);
     }
   }
+
+  // --- images & box model gates (docs/jev/images.md, docs/jev/primitives/box.md) --
+  lintImages(project, push);
 
   // --- cross checks: backtick paths against the state tree ------------------
   const statePaths = new Set(collectPaths(project.state));
@@ -239,6 +255,84 @@ function lintScore(q: ScoreQuestion, push: (i: Issue) => void): void {
   }
 }
 
+function lintBox(q: BoxQuestion, model: string, push: (i: Issue) => void): void {
+  const ctxQ = { questionId: q.id };
+  // Box takes no criteria — raw JSON may still carry one; it would fail upstream.
+  const criteria = q.criteria as unknown as Record<string, unknown>;
+  if (criteria && Object.keys(criteria).length > 1) {
+    push({ level: "warning", code: "box_has_criteria", messageKey: "lint.boxHasCriteria", ...ctxQ });
+  }
+  if (model.trim() !== "" && !modelSupportsBox(model)) {
+    push({
+      level: "error",
+      code: "box_model_unsupported",
+      messageKey: "lint.boxModelUnsupported",
+      params: { model: model.trim() },
+      ...ctxQ,
+    });
+  }
+}
+
+function lintImages(project: JevProject, push: (i: Issue) => void): void {
+  const images = project.images ?? {};
+  const refs = Object.keys(images);
+  if (refs.length === 0) {
+    // Box without any image in the request would fail upstream.
+    if (project.questions.some((q) => q.type === "box")) {
+      push({ level: "error", code: "box_no_image", messageKey: "lint.boxNoImage" });
+    }
+    return;
+  }
+  if (project.model.trim() !== "" && !modelSupportsImages(project.model)) {
+    push({
+      level: "warning",
+      code: "images_model_unsupported",
+      messageKey: "lint.imagesModelUnsupported",
+      params: { model: project.model.trim() },
+    });
+  }
+  for (const ref of refs) {
+    const reason = validateImage(images[ref]!);
+    if (reason) {
+      push({
+        level: "error",
+        code: "image_invalid",
+        messageKey: "lint.imageInvalid",
+        params: { ref, reason },
+      });
+    }
+  }
+  const request = serializeRequest(project);
+  const used = findUsedRefs(request, refs);
+  for (const ref of refs) {
+    if (!used.has(ref)) {
+      // Unreferenced assets would 400 — but PlayJev strips them on send, so a
+      // warning is enough (they still bloat the project file).
+      push({ level: "warning", code: "image_unreferenced", messageKey: "lint.imageUnreferenced", params: { ref } });
+    }
+  }
+  let bodyBytes = 0;
+  try {
+    bodyBytes = new TextEncoder().encode(JSON.stringify(request)).length;
+  } catch {
+    bodyBytes = 0;
+  }
+  if (bodyBytes > ASSETS_BODY_LIMIT_BYTES) {
+    push({
+      level: "error",
+      code: "body_too_large",
+      messageKey: "lint.bodyTooLarge",
+      params: { mb: (bodyBytes / (1024 * 1024)).toFixed(1) },
+    });
+  } else {
+    // Warn early: processed images can grow server-side (docs/jev/images.md#limits).
+    const imageBytes = refs.reduce((sum, ref) => sum + imageFileBytes(images[ref]!), 0);
+    if (imageBytes > ASSETS_BODY_LIMIT_BYTES * 0.8) {
+      push({ level: "warning", code: "images_near_limit", messageKey: "lint.imagesNearLimit" });
+    }
+  }
+}
+
 export function extractBacktickPaths(text: string): string[] {
   const matches = text.match(/`([^`\n]+)`/g) ?? [];
   return matches.map((m) => m.slice(1, -1).trim()).filter((p) => p.length > 0);
@@ -254,4 +348,15 @@ const CJK_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]/;
 
 export function containsCjk(text: string): boolean {
   return CJK_RE.test(text);
+}
+
+/**
+ * Length in "English-equivalent" characters: CJK characters count double
+ * because a 6-character Chinese question carries what ~12 English characters
+ * do. Used only for advisory length checks, so the estimate stays cheap.
+ */
+function effectiveLength(text: string): number {
+  let n = 0;
+  for (const ch of text) n += CJK_RE.test(ch) ? 2 : 1;
+  return n;
 }

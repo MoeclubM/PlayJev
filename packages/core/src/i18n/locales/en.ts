@@ -24,11 +24,15 @@ export const en: Dictionary = {
   "oobe.skipLater": "Skip — configure later in Settings",
 
   "common.rename": "Rename",
-  "settings.modelHint": "Sent with every request; see the Models page for all available models.",
+  "common.clear": "Clear",
+  "settings.modelHint": "Sent with every request; any Jev model name can go here.",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "AI Generate",
   "topbar.copyRequest": "Copy request",
+  "topbar.copyJson": "Copy JSON body",
+  "topbar.copyCurl": "Copy cURL command",
+  "topbar.copyPython": "Copy Python snippet",
   "topbar.settings": "Settings",
   "topbar.model": "Model",
 
@@ -74,7 +78,7 @@ export const en: Dictionary = {
   "state.textPlaceholder": "Enter the text to evaluate…",
   "state.textHint": "The simplest state form: a passage of text to evaluate.",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "Object/array form. The docs recommend objects with descriptive field names.",
+  "state.jsonHint": "Object/array form. Prefer objects with descriptive field names so questions can reference them.",
   "state.jsonInvalid": "Invalid JSON: {error}",
   "state.treeHint": "Edit keys, values and types inline; copy a node path and reference it in instructions with backticks, e.g. `ticket.messages[0].text`.",
   "state.treeEmpty": "State is empty. Fill in the Text or JSON tab, or convert to an object to start building.",
@@ -104,6 +108,7 @@ export const en: Dictionary = {
   "questions.addChoice": "Choice — pick an option",
   "questions.addScore": "Score — rate on levels",
   "questions.addNoul": "Noul — yes/no probability",
+  "questions.addBox": "Box — locate in an image",
   "questions.empty": "No questions yet. Start with “Add question”, or use “AI Generate” from a description.",
   "question.tabBuilder": "Builder",
   "question.tabJson": "JSON",
@@ -120,7 +125,8 @@ export const en: Dictionary = {
     "question.type.choice": "choice",
   "question.type.score": "score",
   "question.type.noul": "noul",
-"question.criteria": "Criteria (answer space)",
+  "question.type.box": "box",
+  "question.criteria": "Criteria (answer space)",
 
   // choice editor
   "choice.addOption": "Add option",
@@ -138,6 +144,24 @@ export const en: Dictionary = {
   "noul.trueLabel": "yes (near 1) means…",
   "noul.falseLabel": "no (near 0) means…",
   "noul.hint": "0.5 means the model cannot tell, not “medium”.",
+
+  // box
+  "box.hint": "Locate the target in an image; returns a normalized bounding box (0–1). No criteria; needs Jev 1.14 (jev-preview).",
+  "box.scoreLabel": "Bounding box",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "No image in the project to preview the box on.",
+
+  // images pane
+  "images.title": "Images",
+  "images.add": "Add image",
+  "images.hint": "PNG/JPEG. Write the reference id as text in the state, instructions or criteria; assets are assembled on send.",
+  "images.empty": "No images yet. After adding, write the reference id into the state or questions.",
+  "images.copyRef": "Copy reference id",
+  "images.delete": "Delete image",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "Unreferenced (excluded on send)",
+  "images.invalidFormat": "Only PNG / JPEG images are supported: {name}",
+  "images.readError": "Failed to read image: {name}",
 
   // preview
 
@@ -166,7 +190,10 @@ export const en: Dictionary = {
   "choice.probabilities": "Option probabilities",
   "score.scoreLabel": "Score",
   "debug.rawJson": "Raw JSON",
+  "error.http400": "Request rejected (400): {message}",
   "error.http401": "Invalid or missing API key (401). Check it in Settings.",
+  "error.http413": "Request body exceeds the 32 MiB limit (413). Compress images or split the request.",
+  "error.http415": "Unsupported encoding (415): {message}",
   "error.http422": "The request failed server-side validation (422): {message}",
   "error.http429": "Rate limited (429); automatic backoff retries did not help. Try again later.",
   "error.http529": "Server overloaded (529); automatic backoff retries did not help. Try again later.",
@@ -191,10 +218,15 @@ export const en: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "Jev service URL, defaults to the official endpoint. Only change it for a proxy or self-hosted mirror; blank means default.",
   "settings.model": "Model",
+  "settings.theme": "Appearance",
+  "settings.themeHint": "Auto follows your system setting; you can force light or dark.",
+  "settings.theme.auto": "Auto",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
   "settings.confidenceThresholds": "Confidence thresholds (three ranges)",
   "settings.thresholdHigh": "High ≥",
   "settings.thresholdLow": "Low <",
-  "settings.thresholdHint": "Maps to the docs' three-range routing: high = act, medium = review, low = human.",
+  "settings.thresholdHint": "Three-range routing: high = act, medium = review, low = human.",
 
   // AI wizard
   "ai.title": "AI-generate a Jev request",
@@ -221,18 +253,22 @@ export const en: Dictionary = {
   // templates
   "template.newProject": "New project",
   "template.newEmpty": "Blank project",
-  "template.triage.name": "Mixed example (choice + score + noul)",
-  "template.triage.description": "Choice + Score + Noul combo (Quick Start example)",
-  "template.ecommerce.name": "Choice example (5 questions)",
-  "template.ecommerce.description": "Speculative questions in one call (Choice page example)",
-  "template.bugScore.name": "Score example (3 weighted)",
-  "template.bugScore.description": "3×Score combined with weights in code (Score page example)",
-  "template.refund.name": "Yes/no example (3 questions)",
-  "template.refund.description": "State + policy + three Nouls (backtick path references)",
-  "template.email.name": "Mixed example 2 (classify + noul + score)",
-  "template.email.description": "Choice intent + Noul + urgency Score",
-  "template.resume.name": "Mixed example 3 (noul + score)",
-  "template.resume.description": "Noul + Score combo for candidate screening",
+  "template.triage.name": "Ticket triage (choice + score + noul)",
+  "template.triage.description": "One support message: department, frustration, urgency",
+  "template.ecommerce.name": "After-sales routing (choice)",
+  "template.ecommerce.description": "Five choice questions in one request; two are speculative and matter only when the earlier answer routes to them",
+  "template.bugScore.name": "Bug report scoring (score)",
+  "template.bugScore.description": "Severity, frustration and report quality; weighting stays in code",
+  "template.refund.name": "Refund checks (noul)",
+  "template.refund.description": "Three independent yes/no checks: request, duplicate charge, policy",
+  "template.moderation.name": "Chat moderation (choice + noul)",
+  "template.moderation.description": "Categorize a chat message, flag toxicity and spoilers; show, hide or blur is decided in code",
+  "template.guardrails.name": "LLM guardrails (noul x4 + score)",
+  "template.guardrails.description": "Screen a message for jailbreaks, harmful asks, medical advice, self-harm; score the severity",
+  "template.foundDog.name": "Photo comparison (images)",
+  "template.foundDog.description": "Compare the photo in the state against a poster named inside a question",
+  "template.mugBox.name": "Mug locator (Box)",
+  "template.mugBox.description": "Visibility check, then a bounding box; needs jev-preview",
 
   // import/export
   "import.invalid": "Import failed: {error}",
@@ -241,7 +277,7 @@ export const en: Dictionary = {
 
   // toasts
   "toast.copied": "Copied to clipboard",
-  "toast.schemaCopied": "Agent development Schema copied to clipboard",
+  "toast.schemaCopied": "Agent schema copied to clipboard",
   "toast.templateLoaded": "Template loaded",
   "toast.newProject": "New blank project created",
   "toast.aiApplied": "AI draft applied to the editor",
@@ -250,6 +286,7 @@ export const en: Dictionary = {
   "toast.saved": "Saved the current build & result",
   "toast.savedLoaded": "Loaded “{name}”",
   "toast.savedDeleted": "Deleted “{name}”",
+  "toast.templateDeleted": "Deleted template “{name}”",
 
   // lint messages
   "lint.stateJsonInvalid": "The state JSON cannot be parsed: {error}",
@@ -276,4 +313,12 @@ export const en: Dictionary = {
   "lint.stateEmptyKey": "A field in the state has an empty name.",
   "lint.stateDuplicateKey": "Duplicate field name “{key}” in the state.",
   "lint.cjkState": "CJK content detected: Jev is primarily trained on English; non-English accuracy is lower — test on your own data and watch confidence.",
+  "lint.boxHasCriteria": "A Box question takes no criteria (it would be ignored on send).",
+  "lint.boxModelUnsupported": "Box needs Jev 1.14 (jev-preview or jev-1.14.0); current model is {model}.",
+  "lint.boxNoImage": "A Box question needs at least one image in the request.",
+  "lint.imagesModelUnsupported": "Model {model} may not support images (needs jev-1.13+).",
+  "lint.imageInvalid": "Image {ref} violates the API limits: {reason}.",
+  "lint.imageUnreferenced": "Image {ref} is not referenced in any text and will be excluded on send.",
+  "lint.bodyTooLarge": "Request body is ~{mb} MiB, over the 32 MiB limit.",
+  "lint.imagesNearLimit": "Images are near the 32 MiB limit and may exceed it after server-side processing.",
 };

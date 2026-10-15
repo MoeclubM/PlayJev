@@ -24,11 +24,15 @@ export const de: Dictionary = {
   "oobe.skipLater": "Überspringen — später unter Einstellungen konfigurieren",
 
   "common.rename": "Umbenennen",
-  "settings.modelHint": "Wird mit jeder Anfrage gesendet; siehe Models-Seite für alle verfügbaren Modelle.",
+  "common.clear": "Leeren",
+  "settings.modelHint": "Wird mit jeder Anfrage gesendet; beliebiger Jev-Modellname möglich.",
   // top bar
   "app.title": "PlayJev",
   "topbar.aiGenerate": "KI-Generieren",
   "topbar.copyRequest": "Anfrage kopieren",
+  "topbar.copyJson": "JSON-Body kopieren",
+  "topbar.copyCurl": "cURL-Befehl kopieren",
+  "topbar.copyPython": "Python-Snippet kopieren",
   "topbar.settings": "Einstellungen",
   "topbar.model": "Modell",
 
@@ -74,7 +78,7 @@ export const de: Dictionary = {
   "state.textPlaceholder": "Zu bewertenden Text eingeben…",
   "state.textHint": "Die einfachste state-Form: ein zu bewertender Textabschnitt.",
   "state.jsonPlaceholder": '{\n  "ticket": "…"\n}',
-  "state.jsonHint": "Objekt-/Array-Form. Die Dokumentation empfiehlt Objekte mit beschreibenden Feldnamen.",
+  "state.jsonHint": "Objekt-/Array-Form. Bevorzugen Sie Objekte mit beschreibenden Feldnamen, damit Fragen sie referenzieren können.",
   "state.jsonInvalid": "Ungültiges JSON: {error}",
   "state.treeHint": "Schlüssel, Werte und Typen direkt bearbeiten; Knotenpfad kopieren und in Anweisungen mit Backticks referenzieren, z. B. `ticket.messages[0].text`.",
   "state.treeEmpty": "State ist leer. Text- oder JSON-Tab ausfüllen oder in ein Objekt umwandeln, um zu beginnen.",
@@ -104,6 +108,7 @@ export const de: Dictionary = {
   "questions.addChoice": "Choice — Option wählen",
   "questions.addScore": "Score — auf Stufen bewerten",
   "questions.addNoul": "Noul – Ja/Nein-Wahrscheinlichkeit",
+  "questions.addBox": "Box — im Bild finden",
   "questions.empty": "Noch keine Fragen. Mit „Frage hinzufügen“ beginnen oder über „KI-Generieren“ aus einer Beschreibung erstellen.",
   "question.tabBuilder": "Builder",
   "question.tabJson": "JSON",
@@ -120,7 +125,8 @@ export const de: Dictionary = {
     "question.type.choice": "choice",
   "question.type.score": "score",
   "question.type.noul": "noul",
-"question.criteria": "Kriterien (Antwortraum)",
+  "question.type.box": "box",
+  "question.criteria": "Kriterien (Antwortraum)",
 
   // choice editor
   "choice.addOption": "Option hinzufügen",
@@ -138,6 +144,24 @@ export const de: Dictionary = {
   "noul.trueLabel": "Ja (nahe 1) bedeutet…",
   "noul.falseLabel": "Nein (nahe 0) bedeutet…",
   "noul.hint": "0,5 bedeutet, dass das Modell es nicht unterscheiden kann, nicht „mittel“.",
+
+  // box
+  "box.hint": "Findet das Ziel im Bild; gibt eine normalisierte Bounding Box (0–1) zurück. Keine Criteria; erfordert Jev 1.14 (jev-preview).",
+  "box.scoreLabel": "Bounding Box",
+  "box.edges": "left {left} · top {top} · right {right} · bottom {bottom}",
+  "box.noImage": "Kein Bild im Projekt zur Box-Vorschau vorhanden.",
+
+  // images pane
+  "images.title": "Bilder",
+  "images.add": "Bild hinzufügen",
+  "images.hint": "PNG/JPEG. Referenz-ID als Text in State, Anweisungen oder Criteria schreiben; Assets werden beim Senden zusammengesetzt.",
+  "images.empty": "Noch keine Bilder. Nach dem Hinzufügen die Referenz-ID in State oder Fragen schreiben.",
+  "images.copyRef": "Referenz-ID kopieren",
+  "images.delete": "Bild löschen",
+  "images.dims": "{width}×{height} · {size}",
+  "images.unreferenced": "Unreferenziert (wird beim Senden ausgeschlossen)",
+  "images.invalidFormat": "Nur PNG / JPEG werden unterstützt: {name}",
+  "images.readError": "Bild konnte nicht gelesen werden: {name}",
 
   // preview
 
@@ -166,7 +190,10 @@ export const de: Dictionary = {
   "choice.probabilities": "Optionswahrscheinlichkeiten",
   "score.scoreLabel": "Score",
   "debug.rawJson": "Roh-JSON",
+  "error.http400": "Anfrage abgelehnt (400): {message}",
   "error.http401": "Ungültiger oder fehlender API Key (401). Unter Einstellungen prüfen.",
+  "error.http413": "Anfrage überschreitet das 32-MiB-Limit (413). Bilder komprimieren oder Anfrage aufteilen.",
+  "error.http415": "Nicht unterstützte Kodierung (415): {message}",
   "error.http422": "Anfrage an der serverseitigen Validierung gescheitert (422): {message}",
   "error.http429": "Limit erreicht (429); automatische Wiederholungsversuche halfen nicht. Später erneut versuchen.",
   "error.http529": "Server überlastet (529); automatische Wiederholungsversuche halfen nicht. Später erneut versuchen.",
@@ -191,10 +218,15 @@ export const de: Dictionary = {
   "settings.baseUrl": "Base URL",
   "settings.jevBaseUrlHint": "Jev-Dienst-URL, Standard ist der offizielle Endpunkt. Nur für Proxy oder selbst gehosteten Spiegel ändern; leer bedeutet Standard.",
   "settings.model": "Modell",
+  "settings.theme": "Darstellung",
+  "settings.themeHint": "Automatisch folgt dem System; hell oder dunkel lässt sich fest einstellen.",
+  "settings.theme.auto": "Automatisch",
+  "settings.theme.light": "Hell",
+  "settings.theme.dark": "Dunkel",
   "settings.confidenceThresholds": "Konfidenzschwellen (drei Bereiche)",
   "settings.thresholdHigh": "Hoch ≥",
   "settings.thresholdLow": "Niedrig <",
-  "settings.thresholdHint": "Entspricht dem Drei-Bereiche-Routing der Dokumentation: hoch = handeln, mittel = prüfen, niedrig = Mensch.",
+  "settings.thresholdHint": "Drei-Bereiche-Routing: hoch = handeln, mittel = prüfen, niedrig = Mensch.",
 
   // AI wizard
   "ai.title": "Jev-Anfrage per KI generieren",
@@ -221,18 +253,22 @@ export const de: Dictionary = {
   // templates
   "template.newProject": "Neues Projekt",
   "template.newEmpty": "Leeres Projekt",
-  "template.triage.name": "Gemischtes Beispiel (Choice + Score + Noul)",
-  "template.triage.description": "Choice- + Score- + Noul-Kombination (Schnellstart-Beispiel)",
-  "template.ecommerce.name": "Choice-Beispiel (5 Fragen)",
-  "template.ecommerce.description": "Spekulative Fragen in einem Aufruf (Choice-Seitenbeispiel)",
-  "template.bugScore.name": "Score-Beispiel (3 gewichtet)",
-  "template.bugScore.description": "3× Score, per Code mit Gewichten kombiniert (Score-Seitenbeispiel)",
-  "template.refund.name": "Ja/Nein-Beispiel (3 Fragen)",
-  "template.refund.description": "State + Richtlinie + drei Nouls (Backtick-Pfadreferenzen)",
-  "template.email.name": "Gemischtes Beispiel 2 (klassifizieren + Noul + Score)",
-  "template.email.description": "Choice-Absicht + Noul + Dringlichkeits-Score",
-  "template.resume.name": "Gemischtes Beispiel 3 (Noul + Score)",
-  "template.resume.description": "Noul- + Score-Kombination für Bewerber-Screening",
+  "template.triage.name": "Ticket-Triage (Choice + Score + Noul)",
+  "template.triage.description": "Eine Support-Nachricht: Abteilung, Frust-Score, Dringlichkeit",
+  "template.ecommerce.name": "After-Sales-Routing (Choice)",
+  "template.ecommerce.description": "Fünf Choice-Fragen in einem Aufruf, zwei davon vorsorglich für den Fall, dass das Routing sie trifft",
+  "template.bugScore.name": "Bugreport-Bewertung (Score)",
+  "template.bugScore.description": "Schweregrad, Frust und Berichtsqualität; Gewichtung bleibt im Code",
+  "template.refund.name": "Rückerstattungs-Checks (Noul)",
+  "template.refund.description": "Drei unabhängige Ja/Nein-Checks: Anfrage, Doppelabbuchung, Richtlinie",
+  "template.moderation.name": "Chat-Moderation (Choice + Noul)",
+  "template.moderation.description": "Nachricht kategorisieren, Toxizität und Spoiler erkennen; Anzeigen, Ausblenden oder Verwischen entscheidet der Code",
+  "template.guardrails.name": "LLM-Guardrails (Noul x4 + Score)",
+  "template.guardrails.description": "Nachricht auf Jailbreaks, schädliche Anfragen, Medizinrat und Selbstverletzung prüfen; Schweregrad bewerten",
+  "template.foundDog.name": "Fotoabgleich (Bilder)",
+  "template.foundDog.description": "Foto im State mit einem im Fragetext genannten Plakat vergleichen",
+  "template.mugBox.name": "Tassen-Finder (Box)",
+  "template.mugBox.description": "Sichtbarkeits-Check, dann Bounding Box; erfordert jev-preview",
 
   // import/export
   "import.invalid": "Import fehlgeschlagen: {error}",
@@ -241,7 +277,7 @@ export const de: Dictionary = {
 
   // toasts
   "toast.copied": "In Zwischenablage kopiert",
-  "toast.schemaCopied": "Agent-Entwicklungs-Schema in Zwischenablage kopiert",
+  "toast.schemaCopied": "Agent-Schema in die Zwischenablage kopiert",
   "toast.templateLoaded": "Vorlage geladen",
   "toast.newProject": "Neues leeres Projekt erstellt",
   "toast.aiApplied": "KI-Entwurf in den Editor übernommen",
@@ -250,6 +286,7 @@ export const de: Dictionary = {
   "toast.saved": "Aktuellen Build & Ergebnis gespeichert",
   "toast.savedLoaded": "„{name}“ geladen",
   "toast.savedDeleted": "„{name}“ gelöscht",
+  "toast.templateDeleted": "Vorlage „{name}“ gelöscht",
 
   // lint messages
   "lint.stateJsonInvalid": "Das state-JSON kann nicht geparst werden: {error}",
@@ -276,4 +313,12 @@ export const de: Dictionary = {
   "lint.stateEmptyKey": "Ein Feld im State hat einen leeren Namen.",
   "lint.stateDuplicateKey": "Doppelter Feldname „{key}“ im State.",
   "lint.cjkState": "CJK-Inhalt erkannt: Jev ist primär auf Englisch trainiert; nicht-englische Genauigkeit ist geringer — mit eigenen Daten testen und Konfidenz beachten.",
+  "lint.boxHasCriteria": "Eine Box-Frage nimmt keine Criteria (würde beim Senden ignoriert).",
+  "lint.boxModelUnsupported": "Box erfordert Jev 1.14 (jev-preview oder jev-1.14.0); aktuelles Modell ist {model}.",
+  "lint.boxNoImage": "Eine Box-Frage braucht mindestens ein Bild in der Anfrage.",
+  "lint.imagesModelUnsupported": "Modell {model} unterstützt Bilder möglicherweise nicht (jev-1.13+ erforderlich).",
+  "lint.imageInvalid": "Bild {ref} verletzt die API-Limits: {reason}.",
+  "lint.imageUnreferenced": "Bild {ref} wird nirgends referenziert und beim Senden ausgeschlossen.",
+  "lint.bodyTooLarge": "Anfrage ist ~{mb} MiB groß, über dem 32-MiB-Limit.",
+  "lint.imagesNearLimit": "Bilder nähern sich dem 32-MiB-Limit und können es nach serverseitiger Verarbeitung überschreiten.",
 };

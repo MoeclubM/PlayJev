@@ -1,6 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { ChoiceOption, EntryValue, JevProject, QuestionDef, QuestionType, TypedQuestion } from "../types/project";
+import type { ChoiceOption, EntryValue, JevProject, ProjectImage, QuestionDef, QuestionType, TypedQuestion } from "../types/project";
 import { DEFAULT_MODEL } from "../types/project";
 import type { KeyValueStorage } from "../platform/types";
 import {
@@ -102,6 +102,9 @@ export interface ProjectActions {
   convertStateRoot(kind: RootKind): void;
   setQuestionTab(tab: QuestionTab): void;
   setQuestionJsonText(text: string): void;
+  addImage(image: { ref: string; name: string; format: ProjectImage["format"]; dataBase64: string; width: number; height: number }): void;
+  updateImageSize(ref: string, width: number, height: number): void;
+  removeImage(ref: string): void;
   setLastRun(run: SavedRun | null): void;
   saveProject(): void;
   deleteSaved(id: string): void;
@@ -140,6 +143,9 @@ export function defaultQuestion(type: QuestionType, id: string): QuestionDef {
   }
   if (type === "score") {
     return { id, type, instructions: "", criteria: { kind: "score", levels: ["", ""] } };
+  }
+  if (type === "box") {
+    return { id, type, instructions: "", criteria: { kind: "box" } };
   }
   return { id, type, instructions: "", criteria: { kind: "noul" } };
 }
@@ -468,6 +474,28 @@ export function createProjectStore(storage: KeyValueStorage) {
         },
 
         setLastRun: (run) => set({ lastRun: run }),
+
+        addImage: (image) =>
+          set((s) => {
+            const { ref, ...rest } = image;
+            if ((s.project.images ?? {})[ref]) return s;
+            return { project: { ...s.project, images: { ...(s.project.images ?? {}), [ref]: rest } } };
+          }),
+
+        updateImageSize: (ref, width, height) =>
+          set((s) => {
+            const current = (s.project.images ?? {})[ref];
+            if (!current) return s;
+            return { project: { ...s.project, images: { ...s.project.images, [ref]: { ...current, width, height } } } };
+          }),
+
+        removeImage: (ref) =>
+          set((s) => {
+            if (!(s.project.images ?? {})[ref]) return s;
+            const images = { ...(s.project.images ?? {}) };
+            delete images[ref];
+            return { project: { ...s.project, images } };
+          }),
 
         saveProject: () =>
           set((s) => {

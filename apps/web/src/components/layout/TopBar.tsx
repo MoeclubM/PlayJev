@@ -19,12 +19,14 @@ import {
   estimateRequestTokens,
   lintProject,
   serializeRequest,
+  buildCurl,
+  buildPython,
   type Issue,
   type IssueLevel,
 } from "@playjev/core";
 import { Button } from "@/components/ui/button";
 import { Badge, Input } from "@/components/ui/field";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { projectStore, useProject, useSettings, useT } from "@/hooks";
 import { copyText, formatK } from "@/lib/adapters";
 
@@ -59,8 +61,22 @@ export function TopBar({
     if (ok) toast.success(t("toast.copied"));
   };
 
+  const onCopyCurl = async () => {
+    const request = { ...serializeRequest(project), model: jev.model };
+    const upstream = jev.baseUrl.trim() || undefined;
+    const ok = await copyText(buildCurl(request, upstream));
+    if (ok) toast.success(t("toast.copied"));
+  };
+
+  const onCopyPython = async () => {
+    const request = { ...serializeRequest(project), model: jev.model };
+    const upstream = jev.baseUrl.trim() || undefined;
+    const ok = await copyText(buildPython(request, upstream));
+    if (ok) toast.success(t("toast.copied"));
+  };
+
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-white px-3 py-2">
+    <header className="flex flex-wrap items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2">
       <Button size="sm" variant="ghost" className="lg:hidden" title={t("common.back")} onClick={onMobileBack}>
         <ArrowLeft size={16} />
       </Button>
@@ -109,9 +125,18 @@ export function TopBar({
         >
           <Save size={14} /> <span className="hidden sm:inline">{t("storage.save")}</span>
         </Button>
-        <Button size="sm" variant="outline" onClick={onCopyRequest}>
-          <Copy size={14} /> <span className="hidden sm:inline">{t("topbar.copyRequest")}</span>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="outline" title={t("topbar.copyRequest")}>
+              <Copy size={14} /> <span className="hidden sm:inline">{t("topbar.copyRequest")}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onCopyRequest}>{t("topbar.copyJson")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={onCopyCurl}>{t("topbar.copyCurl")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={onCopyPython}>{t("topbar.copyPython")}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button size="sm" variant="ghost" onClick={onOpenSettings} title={t("topbar.settings")}>
           <Settings size={15} />
         </Button>
@@ -134,12 +159,12 @@ function TokenGauge() {
       className="hidden w-40 flex-col gap-1 md:flex"
       title={`${t("token.estimateNote")}\n${t("token.stateNote")}: ~${formatK(report.stateTokens + report.longestQuestionTokens)}/32k · ${t("token.totalNote")}: ~${formatK(report.totalTokens)}/64k`}
     >
-      <div className="flex items-baseline justify-between text-[11px] text-zinc-500">
+      <div className="flex items-baseline justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
         <span>
           {t("token.label", { used: formatK(report.bindingUsed), budget: formatK(report.bindingBudget) })}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
         <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${ratio * 100}%` }} />
       </div>
     </div>
@@ -165,17 +190,17 @@ function IssueBadge({ issues, errorCount, warningCount }: { issues: Issue[]; err
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-w-md">
-        <div className="px-3 py-1 text-xs font-semibold text-zinc-400">{t("issues.title")}</div>
+        <div className="px-3 py-1 text-xs font-semibold text-zinc-400 dark:text-zinc-500">{t("issues.title")}</div>
         <div className="max-h-72 overflow-y-auto">
-          {issues.length === 0 && <div className="px-3 py-2 text-sm text-zinc-500">{t("issues.empty")}</div>}
+          {issues.length === 0 && <div className="px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400">{t("issues.empty")}</div>}
           {issues.map((issue, i) => {
             const Icon = LEVEL_ICON[issue.level];
             return (
               <div key={`${issue.code}-${issue.questionId ?? ""}-${i}`} className="flex items-start gap-2 px-3 py-1.5 text-xs">
                 <Badge tone={LEVEL_TONE[issue.level]}>{t(`issues.${issue.level}`)}</Badge>
-                <span className="text-zinc-700">
+                <span className="text-zinc-700 dark:text-zinc-300">
                   {t(issue.messageKey, issue.params)}
-                  {issue.questionId && <span className="ml-1 font-mono text-zinc-400">[{issue.questionId}]</span>}
+                  {issue.questionId && <span className="ml-1 font-mono text-zinc-400 dark:text-zinc-500">[{issue.questionId}]</span>}
                 </span>
               </div>
             );

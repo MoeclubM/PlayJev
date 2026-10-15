@@ -17,6 +17,7 @@ function devProxyPlugin(): Plugin {
             for await (const chunk of req) chunks.push(chunk as Buffer);
             const body = Buffer.concat(chunks);
             const auth = req.headers.authorization;
+            const images = req.headers["typesafe-danger-zone-images"];
             const rawTarget = req.headers["x-jev-target"];
             const target =
               typeof rawTarget === "string" && /^https?:\/\//.test(rawTarget)
@@ -27,6 +28,7 @@ function devProxyPlugin(): Plugin {
               headers: {
                 "Content-Type": "application/json",
                 ...(auth ? { Authorization: auth } : {}),
+                ...(typeof images === "string" ? { "TypeSafe-Danger-Zone-Images": images } : {}),
               },
               body,
             });

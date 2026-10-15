@@ -27,9 +27,9 @@ export function ScoreAnswerCard({ id, answer }: { id: string; answer: ScoreAnswe
       right={<Badge tone="amber">{t("question.type.score")}</Badge>}
     >
       <div className="flex items-baseline gap-2">
-        <span className="text-[11px] uppercase tracking-wide text-zinc-400">{t("score.scoreLabel")}</span>
-        <span className="text-3xl font-bold tabular-nums text-zinc-900">{answer.score.toFixed(2)}</span>
-        <span className="text-xs text-zinc-400">/ {top}</span>
+        <span className="text-[11px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{t("score.scoreLabel")}</span>
+        <span className="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{answer.score.toFixed(2)}</span>
+        <span className="text-xs text-zinc-400 dark:text-zinc-500">/ {top}</span>
         <span className="ml-auto">
           <ConfidenceBadge confidence={answer.confidence} />
         </span>
@@ -37,11 +37,11 @@ export function ScoreAnswerCard({ id, answer }: { id: string; answer: ScoreAnswe
 
       {/* scale with ticks and the weighted-score marker */}
       <div className="mt-4 px-1">
-        <div className="relative h-2 rounded-full bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-300">
+        <div className="relative h-2 rounded-full bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-300 dark:from-zinc-700 dark:via-zinc-800 dark:to-zinc-700">
           {levels.map((l) => (
             <span
               key={l.index}
-              className="absolute top-1/2 h-3 w-0.5 -translate-y-1/2 bg-zinc-300"
+              className="absolute top-1/2 h-3 w-0.5 -translate-y-1/2 bg-zinc-300 dark:bg-zinc-700"
               style={{ left: `${(l.index / top) * 100}%` }}
               title={`[${l.index}] ${l.description}`}
             />
@@ -50,7 +50,7 @@ export function ScoreAnswerCard({ id, answer }: { id: string; answer: ScoreAnswe
             className="absolute top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
             style={{ left: `${markerPct}%` }}
           >
-            <span className="h-4 w-4 rounded-full border-2 border-amber-500 bg-white shadow" />
+            <span className="h-4 w-4 rounded-full border-2 border-amber-500 bg-white dark:bg-zinc-900 shadow" />
           </div>
         </div>
       </div>
@@ -59,14 +59,14 @@ export function ScoreAnswerCard({ id, answer }: { id: string; answer: ScoreAnswe
       <div className="mt-3 flex flex-col gap-1.5">
         {levels.map((l) => (
           <div key={l.index} className="flex items-center gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] text-zinc-500">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
               {l.index}
             </span>
-            <span className="w-36 shrink-0 truncate text-xs text-zinc-600" title={l.description}>
+            <span className="w-36 shrink-0 truncate text-xs text-zinc-600 dark:text-zinc-300" title={l.description}>
               {l.description}
             </span>
             <ProbBar ratio={l.prob} tone={l.prob > 0.5 ? "emerald" : "indigo"} />
-            <span className="w-11 shrink-0 text-right text-xs tabular-nums text-zinc-500">
+            <span className="w-11 shrink-0 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
               {(l.prob * 100).toFixed(1)}%
             </span>
           </div>

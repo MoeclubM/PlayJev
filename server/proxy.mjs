@@ -24,7 +24,7 @@ const JEV_UPSTREAM = "https://api.typesafe.ai/v1/systemone";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target, x-llm-target, x-api-key, anthropic-version",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target, x-llm-target, x-api-key, anthropic-version, TypeSafe-Danger-Zone-Images",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -108,6 +108,9 @@ const server = http.createServer(async (req, res) => {
         headers: {
           "Content-Type": "application/json",
           ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}),
+          ...(typeof req.headers["typesafe-danger-zone-images"] === "string"
+            ? { "TypeSafe-Danger-Zone-Images": req.headers["typesafe-danger-zone-images"] }
+            : {}),
         },
         body,
       });

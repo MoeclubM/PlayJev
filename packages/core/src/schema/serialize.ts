@@ -1,5 +1,6 @@
 import type { ChoiceOption, EntryValue, JevProject, QuestionDef } from "../types/project";
 import type { JevRequest, QuestionPayload } from "../types/api";
+import { serializeAssets } from "../jev/assets";
 
 /**
  * Convert the ordered question list into the API's question map.
@@ -11,10 +12,17 @@ export function serializeRequest(project: JevProject): JevRequest {
   for (const q of project.questions) {
     questions[q.id] = serializeQuestion(q);
   }
-  return { state: project.state, model: project.model, questions };
+  const request: JevRequest = { state: project.state, model: project.model, questions };
+  const assets = serializeAssets(project.images, request);
+  if (assets) request.assets = assets;
+  return request;
 }
 
 export function serializeQuestion(q: QuestionDef): QuestionPayload {
+  if (q.type === "box") {
+    // box takes no criteria — docs/jev/primitives/box.md#request-structure
+    return { type: "box", instructions: q.instructions };
+  }
   if (q.type === "choice") {
     const options = (q.criteria as { kind: "choice"; options: ChoiceOption[] }).options;
     const criteria: Record<string, EntryValue> = {};

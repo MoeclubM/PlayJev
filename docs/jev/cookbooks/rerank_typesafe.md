@@ -55,7 +55,7 @@ top"
 />
 
 This cookbook tests that setup on a dataset of court opinions, in
-[Re-ranking on a real example](#re-ranking-on-a-real-example) below.
+[A re-ranking example](#a-re-ranking-example) below.
 
 ## What is fast search?
 
@@ -146,7 +146,7 @@ reranked = sorted(shortlist, key=lambda c: nouls[c], reverse=True)  # highest no
 The diagram below shows how one request per candidate produces the scores used to reorder
 the shortlist.
 
-```mermaid theme={null}
+```mermaid actions={true} theme={null}
 flowchart LR
     q["query excerpt<br/><i>one opinion passage,<br/>citation removed</i>"]
     sl["shortlist from fast search<br/><i>30 candidate passages</i>"]
@@ -191,7 +191,7 @@ The first step installs the packages this walkthrough depends on.
 * `matplotlib` draws the result charts.
 
 ```bash theme={null}
-pip install bm25s datasets matplotlib "typesafe-sdk>=0.5.7" cooksafe --extra-index-url https://pypi.typesafe.ai/
+pip install bm25s datasets matplotlib 'cooksafe>=0.2.0,<0.3.0'
 ```
 
 The next block sets up the TypeSafe client and the constants the rest of the walkthrough
@@ -206,7 +206,6 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import msgspec
 from cooksafe import JsonCache
 from IPython.display import display
 from typesafe_sdk import Noul, NoulCriteria, TypeSafeClient
@@ -439,7 +438,7 @@ def score_candidate(model: str, query: str, candidate: str, question_json: str) 
 # Each of the 40 queries has 30 candidates, so re-ranking every shortlist means 1,200 independent
 # calls — cheap enough to fire all at once with a thread pool instead of one after another.
 pair_list = [(q, c) for q in queries for c in candidates[q]]
-question_json = msgspec.json.encode(is_cited_source).decode()
+question_json = is_cited_source.model_dump_json(exclude_none=True)
 with ThreadPoolExecutor(max_workers=12) as pool:
     results = pool.map(
         lambda p: score_candidate(
@@ -567,3 +566,6 @@ The same building blocks show up elsewhere in TypeSafe's docs:
   several questions about one document in a single call.
 * [Line-by-line Search](/cookbooks/semantic_find),
   for another way to search a corpus by meaning rather than keywords.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

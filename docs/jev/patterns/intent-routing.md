@@ -241,6 +241,34 @@ Not every user request needs the same kind of handler. Some can be answered with
 
 Let's imagine you are building a customer service system. Messages come in and need to be routed to the right handler. Rather than sending every message through an expensive LLM to figure out what kind of request it is, you classify first and route accordingly.
 
+```mermaid actions={true} theme={null}
+%%{init: {"fontFamily": "Inter, sans-serif", "flowchart": {"rankSpacing": 35, "wrappingWidth": 300, "subGraphTitleMargin": {"top": 12, "bottom": 36}}}}%%
+flowchart LR
+    message["customer message"]
+
+    subgraph req["TypeSafe evaluates questions<br/>in parallel"]
+        direction TB
+        intent["<b>Choice:</b> intent"]
+        complexity["<b>Score:</b> complexity"]
+        %% Invisible links stack the questions; they are answered in parallel.
+        intent ~~~ complexity
+    end
+
+    message -- "one request<br/>message + 2 questions" --> req
+    req -- "one response<br/>2 answers with<br/>confidence" --> confidence{"<b>intent confidence<br/>≥ 0.5?</b><br/>your code"}
+    confidence blue_low@-- "no" --> human["human agent"]
+    confidence -- "yes" --> route{"<b>which intent?</b><br/>"}
+    route green_order@-- "order_status" --> order["order lookup<br/>deterministic code"]
+    route green_product@-- "product_question" --> product["product specialist LLM"]
+    route green_returns@-- "return_exchange" --> returns["returns specialist LLM"]
+    route -- "complaint" --> escalate{"<b>complexity > 1<br/>or its confidence < 0.5?</b><br/>"}
+    escalate blue_complex@-- "yes" --> human
+    escalate green_complaint@-- "no" --> complaint["complaint resolution LLM"]
+    %% Branch colours (styles.css): node classes and green_/blue_/purple_/orange_ edge ids.
+    class order,product,returns,complaint neonGreen
+    class human neonBlue
+```
+
 ### Step 1: classify intent and complexity
 
 <TypesafeExample
@@ -304,3 +332,6 @@ def route_ticket(ticket_id, response):
 One intent routes to deterministic code with no LLM involved. Two route to different specialist LLMs, each loaded with different context. One uses the complexity score to decide between an LLM and a human. TypeSafe handles the classification all in a single quick call; the expensive resources only get invoked for the requests that actually need them.
 
 Note the additional confidence check on the complexity score. As discussed in [Confidence](/confidence), it is always important to consider the meaning of a low confidence score in the context of the system and the stakes of the decision.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

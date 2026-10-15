@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Class-based dark mode: the theme module stamps data-theme on <html>, so the
+   user's choice (auto / light / dark) wins over the OS media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* shadcn/ui design tokens (neutral base, light theme) */
 :root {
   --background: oklch(1 0 0);
@@ -63,10 +67,25 @@ body {
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
+[data-theme="dark"] body {
+  @apply bg-zinc-950 text-zinc-100;
+}
+
+/* While the theme flips, skip every color transition: animating the whole
+   palette both looks noisy and can stall under a throttled clock. */
+[data-theme-no-transition] *,
+[data-theme-no-transition] *::before,
+[data-theme-no-transition] *::after {
+  transition: none !important;
+}
+
 /* thin scrollbars for the pane-heavy layout */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgb(212 212 216) transparent;
+}
+[data-theme="dark"] * {
+  scrollbar-color: rgb(63 63 70) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
@@ -75,4 +94,7 @@ body {
 *::-webkit-scrollbar-thumb {
   background: rgb(212 212 216);
   border-radius: 4px;
+}
+[data-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: rgb(63 63 70);
 }

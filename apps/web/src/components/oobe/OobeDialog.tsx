@@ -51,7 +51,7 @@ export function OobeDialog() {
               key={n}
               className={cn(
                 "h-1.5 w-6 rounded-full transition-colors",
-                step === n ? "bg-indigo-500" : step > n ? "bg-indigo-200" : "bg-zinc-200"
+                step === n ? "bg-indigo-500" : step > n ? "bg-indigo-200 dark:bg-indigo-800" : "bg-zinc-200 dark:bg-zinc-700"
               )}
             />
           ))}
@@ -70,8 +70,8 @@ export function OobeDialog() {
                   className={cn(
                     "rounded-lg border p-4 text-center text-base font-medium transition-colors",
                     locale === loc
-                      ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                      : "border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
+                      ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300"
+                      : "border-zinc-200 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-900/70"
                   )}
                 >
                   {LOCALE_LABELS[loc]}
@@ -83,7 +83,7 @@ export function OobeDialog() {
 
         {step === 2 && (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-zinc-500">{t("oobe.apiKeyHint")}</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{t("oobe.apiKeyHint")}</p>
             <div className="flex flex-col gap-1">
               <Label>{t("settings.model")}</Label>
               <Input
@@ -95,6 +95,7 @@ export function OobeDialog() {
               <datalist id="oobe-model-suggestions">
                 <option value="jev-latest" />
                 <option value="jev-preview" />
+                <option value="jev-1.14.0" />
                 <option value="jev-1.13.0" />
               </datalist>
             </div>
@@ -121,7 +122,7 @@ export function OobeDialog() {
 
         {step === 3 && (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-zinc-500">{t("oobe.stepLlmHint")}</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{t("oobe.stepLlmHint")}</p>
             <div className="flex flex-col gap-1">
               <Label>{t("settings.preset")}</Label>
               <Select

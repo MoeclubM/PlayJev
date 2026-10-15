@@ -235,13 +235,40 @@ export function TypesafeExample({example, display, title}) {
     </div>;
 }
 
-Because TypeSafe supports sending many questions in a single API call, we recommend putting all of the questions your system needs in a single request, and then using code to decide what is relevant after the fact. All questions are evaluated in parallel, so adding more questions to a call typically doesn't add any latency to the response.
+Because TypeSafe supports sending many questions in a single API call, we recommend putting all of the questions your system needs in a single request, and then using code to decide what is relevant after the fact. All questions are evaluated in parallel, so adding more questions usually has little effect on response time.
 
 ## Example: support ticket triage
 
 Let's imagine you are building a support system that needs to triage support tickets. You need to classify the ticket into a category. If it's a bug report, you also need to determine the severity of the bug.
 
 Instead of asking for the category first and then the severity in a follow-up call, you can ask for both at the same time. If the ticket is not a bug report, you simply ignore the results of the bug severity question.
+
+```mermaid actions={true} theme={null}
+%%{init: {"fontFamily": "Inter, sans-serif", "flowchart": {"rankSpacing": 35, "wrappingWidth": 300, "subGraphTitleMargin": {"top": 8, "bottom": 60}}}}%%
+flowchart LR
+    t["support ticket"]
+
+    subgraph req["TypeSafe AI model<br/>evaluates each question<br/>against the ticket in parallel"]
+        direction TB
+        c["<b>Choice:</b> category"]
+        b["<b>Score:</b> bug severity"]
+        r["<b>Noul:</b> reproducible steps?"]
+        f["<b>Noul:</b> refund requested?"]
+        s["<b>Score:</b> frustration"]
+        %% invisible links: without an edge these share a rank and sit side by side
+        c ~~~ b ~~~ r ~~~ f ~~~ s
+    end
+
+    t -- "one request<br/>ticket + 5 questions" --> req
+    req -- "one response: 5 answers<br/>decisions + probabilities" --> route{"<b>filter, combine, and route</b><br/>in your code"}
+    route blue_bug@-- "bug_report" --> eng["read severity + repro steps<br/>escalate or backlog"]
+    route orange_bill@-- "billing" --> bill["refund requested<br/>send to billing"]
+    route purple_feat@-- "feature_request" --> feat["log it<br/>sent to devs"]
+    %% Branch colours (styles.css): node classes and green_/blue_/purple_/orange_ edge ids.
+    class eng neonBlue
+    class bill neonOrange
+    class feat neonPurple
+```
 
 ### Step 1: speculative fan-out
 
@@ -291,7 +318,7 @@ questions: {
 />
 
 <Note>
-  **Speculative questions:** `bug_severity` and `has_reproducible_steps` only matter if the ticket is a bug report. `refund_requested` only matters for billing. We include all upfront because there is no speed cost for additional questions. If the ticket turns out to be a feature request, the bug severity result will be irrelevant, in which case your code path simply ignores it.
+  **Speculative questions:** `bug_severity` and `has_reproducible_steps` only matter if the ticket is a bug report. `refund_requested` only matters for billing. We include all upfront because additional questions usually have little effect on response time. If the ticket turns out to be a feature request, the bug severity result will be irrelevant, in which case your code path simply ignores it.
 </Note>
 
 ### Step 2: route with code
@@ -326,3 +353,6 @@ if frustration.score > 1.5:
 ```
 
 Everything needed for the full decision tree comes from one call. Speculative questions are ignored when irrelevant and save a round trip when they are not.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

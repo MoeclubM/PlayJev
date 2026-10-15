@@ -7,7 +7,7 @@ export interface Env {
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target, x-llm-target, x-api-key, anthropic-version",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target, x-llm-target, x-api-key, anthropic-version, TypeSafe-Danger-Zone-Images",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -26,6 +26,7 @@ export default {
       try {
         const body = await request.text();
         const auth = request.headers.get("authorization");
+        const images = request.headers.get("typesafe-danger-zone-images");
         const rawTarget = request.headers.get("x-jev-target");
         const target = rawTarget && /^https?:\/\//.test(rawTarget) ? rawTarget : "https://api.typesafe.ai/v1/systemone";
         const upstream = await fetch(target, {
@@ -33,6 +34,7 @@ export default {
           headers: {
             "Content-Type": "application/json",
             ...(auth ? { Authorization: auth } : {}),
+            ...(images ? { "TypeSafe-Danger-Zone-Images": images } : {}),
           },
           body,
         });

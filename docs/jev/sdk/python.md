@@ -31,6 +31,12 @@ Asynchronous and synchronous Python clients for the [TypeSafe](https://typesafe.
        ```
      </Tab>
    </Tabs>
+
+   Extras (for example, `typesafe-sdk[http2]`) supported:
+
+   * `http2`: enable [HTTP/2 support](/sdk/python/usage/advanced#http2)
+   * `pil`: send [Pillow images](/sdk/python/api/types/assets#typesafe_sdk.Image.from_pil)
+   * `zstd`: [compress request bodies](/sdk/python/usage/advanced#ensure-zstd-is-available) on Python 3.13 and earlier
 2. Set `TYPESAFE_API_KEY` in your environment (create it [here](https://console.typesafe.ai/))
 3. Call the System One API:
 
@@ -94,8 +100,17 @@ Asynchronous and synchronous Python clients for the [TypeSafe](https://typesafe.
      </Tab>
    </Tabs>
 
-<h2 id="usage">
-  Usage
+<h2 id="whats-next">
+  What's next
 </h2>
 
-Learn more in the [Usage guide](/sdk/python/usage).
+Visit the [Usage guide](/sdk/python/usage/basic) to learn how to:
+
+* [Choose a System One model](/sdk/python/usage/basic#choosing-a-model)
+* [Send media inputs](/sdk/python/usage/basic#attaching-media-assets)
+* [Use typed responses](/sdk/python/usage/basic#typed-system_one-responses)
+* [Configure retry policy](/sdk/python/usage/basic#retries)
+* [Optimize performance](/sdk/python/usage/advanced#performance)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -89,8 +89,10 @@ const BEST_PRACTICES = `Authoring rules (from the TypeSafe docs):
 - "choice": criteria is an object mapping option key -> description (string). Both keys and descriptions are sent to the model. Add an "other" escape hatch when the list may not cover every input. Use null only via omitting the description (keep descriptions as strings here).
 - "score": criteria is an ordered array of 2-10 level descriptions, low to high. Describe situations, not degrees; never bare numbers ("0","1","2" are useless); the model never sees level numbers or neighbors.
 - "noul": a yes/no question returning P(yes). Phrase it so a high value means "yes". Optional criteria { "true": "...", "false": "..." }.
+- "box": locating a target inside an image. Takes NO criteria. Only emit when the user explicitly asks to find/locate something in an image; otherwise never emit box.
 - instructions: complete, specific questions. Reference state fields with backticked dot paths, e.g. \`ticket.messages[0].text\`.
 - state: a plain string, or an object/array with named fields. Prefer an object when several parts matter.
+- images: when the user asks about a picture (photo/screenshot/camera frame), put a short image reference id (e.g. img_photo) as the state value or inside instructions, and name it in questions the same way (backticked path for state fields, plain id for instruction-only images). Image bytes are uploaded separately by the user; you only write the reference ids, and two photos need two different ids. A box question always needs a companion image reference plus a noul gate ("is the target visible?"), because box never answers "not found".
 - Prefer questions your code can act on directly.`;
 
 export function buildDraftMessages(input: DraftInput): LlmMessage[] {
@@ -118,12 +120,13 @@ Reply with ONLY a JSON object in this exact shape:
   "state": "string, or a JSON object with named fields",
   "questions": {
     "question_id": {
-      "type": "choice" | "score" | "noul",
+      "type": "choice" | "score" | "noul" | "box",
       "instructions": "the question to judge",
       "criteria": { "option_key": "description" }   // choice
     }
     // score -> "criteria": ["level 0", "level 1", ...]
     // noul  -> "criteria": { "true": "...", "false": "..." }  (optional; omit criteria entirely if not needed)
+    // box   -> no "criteria" at all; instructions name the target and the image, e.g. "the coffee mug in \`photo\`"
   }
 }
 No prose, no markdown fences, JSON only.`;

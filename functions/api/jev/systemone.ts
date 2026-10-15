@@ -6,7 +6,7 @@ export async function onRequest(context: { request: Request }): Promise<Response
       headers: {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, x-jev-target, TypeSafe-Danger-Zone-Images",
         "Access-Control-Max-Age": "86400",
       },
     });
@@ -17,6 +17,7 @@ export async function onRequest(context: { request: Request }): Promise<Response
 
   try {
     const auth = request.headers.get("authorization");
+    const images = request.headers.get("typesafe-danger-zone-images");
     const body = await request.text();
     const rawTarget = request.headers.get("x-jev-target");
     const target = rawTarget && /^https?:\/\//.test(rawTarget) ? rawTarget : "https://api.typesafe.ai/v1/systemone";
@@ -25,6 +26,7 @@ export async function onRequest(context: { request: Request }): Promise<Response
       headers: {
         "Content-Type": "application/json",
         ...(auth ? { Authorization: auth } : {}),
+        ...(images ? { "TypeSafe-Danger-Zone-Images": images } : {}),
       },
       body,
     });
